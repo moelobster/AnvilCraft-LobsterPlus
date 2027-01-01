@@ -1,15 +1,18 @@
 package dev.anvilcraft.lobsterplus.init;
 
 import dev.anvilcraft.lib.v2.registrum.util.entry.BlockEntry;
+import dev.anvilcraft.lobsterplus.block.GiantResinBlock;
 import dev.anvilcraft.lobsterplus.block.LobsterAnvilBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpPasteBlock;
 import dev.anvilcraft.lobsterplus.data.recipe.RegistrumBlockRecipeLoader;
+import dev.anvilcraft.lobsterplus.item.GiantResinBlockItem;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.PushReaction;
 
 import static dev.anvilcraft.lobsterplus.LobsterPlus.REGISTRATE;
 
@@ -40,6 +43,22 @@ public class ModBlocks {
             .build()
             .tag(BlockTags.MINEABLE_WITH_SHOVEL)
             .recipe(RegistrumBlockRecipeLoader::shrimpPasteBlock)
+            .register();
+
+    public static final BlockEntry<GiantResinBlock> GIANT_RESIN_BLOCK = REGISTRATE
+            .block("giant_resin_block", GiantResinBlock::new)
+            .initialProperties(() -> Blocks.SLIME_BLOCK)
+            .properties(p -> p
+                    .noOcclusion()
+                    .isViewBlocking((state, level, pos) -> false)
+                    .sound(SoundType.HONEY_BLOCK)
+                    .strength(0.8f)
+                    .pushReaction(PushReaction.BLOCK))
+            .blockstate(DataGenUtil::noExtraModelOrState)
+            .loot(GiantResinBlock::loot)
+            .item(GiantResinBlockItem::new)
+            .model(DataGenUtil::onlyInfo)
+            .build()
             .register();
 
     public static void register() {
