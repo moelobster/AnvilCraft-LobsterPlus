@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:anvil_feature_block/fire_coral_block"
+        "recipes": "anvilcraft_lobsterplus:anvil_feature_item/fire_coral_fan"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -15,7 +15,7 @@
   ],
   "rewards": {
     "recipes": [
-      "anvilcraft:anvil_feature_block/fire_coral_block"
+      "anvilcraft_lobsterplus:anvil_feature_item/fire_coral_fan"
     ]
   }
 }

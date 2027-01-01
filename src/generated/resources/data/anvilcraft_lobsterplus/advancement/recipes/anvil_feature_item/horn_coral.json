@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:anvil_feature_item/brain_coral"
+        "recipes": "anvilcraft_lobsterplus:anvil_feature_item/horn_coral"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -15,7 +15,7 @@
   ],
   "rewards": {
     "recipes": [
-      "anvilcraft:anvil_feature_item/brain_coral"
+      "anvilcraft_lobsterplus:anvil_feature_item/horn_coral"
     ]
   }
 }
