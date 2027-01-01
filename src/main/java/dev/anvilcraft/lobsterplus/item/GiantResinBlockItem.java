@@ -27,7 +27,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.NullMarked;
@@ -103,23 +102,6 @@ public class GiantResinBlockItem extends SimpleMultiPartBlockItem<Cube3x3PartHal
             return InteractionResult.SUCCESS;
         }
         return super.useOn(context);
-    }
-
-    @Override
-    protected boolean updateCustomBlockEntityTag(
-        BlockPos pos,
-        Level level,
-        @Nullable Player player,
-        ItemStack stack,
-        BlockState state
-    ) {
-        boolean updated = super.updateCustomBlockEntityTag(pos, level, player, stack, state);
-        if (!level.isClientSide() && HasMobBlockItem.hasMob(stack) && this.getBlock() instanceof GiantResinBlock giantResin) {
-            BlockPos mainPos = giantResin.getMainPartPos(pos, state);
-            BlockState mainState = level.getBlockState(mainPos);
-            level.sendBlockUpdated(mainPos, mainState, mainState, Block.UPDATE_ALL);
-        }
-        return updated;
     }
 
     /**

@@ -8,12 +8,15 @@ import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.multipart.SimpleMultiPartBlock;
 import dev.dubhe.anvilcraft.block.state.Cube3x3PartHalf;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
+import dev.dubhe.anvilcraft.item.block.HasMobBlockItem;
 import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -88,6 +91,23 @@ public class GiantResinBlock extends SimpleMultiPartBlock<Cube3x3PartHalf> imple
             return new GiantResinBlockEntity(ModBlockEntities.GIANT_RESIN_BLOCK.get(), pos, state);
         }
         return null;
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!HasMobBlockItem.hasMob(stack)) {
+            return;
+        }
+        BlockPos mainPos = this.getMainPartPos(pos, state);
+        if (level.getBlockEntity(mainPos) instanceof GiantResinBlockEntity blockEntity) {
+            blockEntity.applyComponentsFromItemStack(stack);
+            blockEntity.setChanged();
+            if (!level.isClientSide()) {
+                BlockState mainState = level.getBlockState(mainPos);
+                level.sendBlockUpdated(mainPos, mainState, mainState, Block.UPDATE_ALL);
+            }
+        }
     }
 
     @Override
