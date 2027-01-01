@@ -13,7 +13,7 @@ import static dev.anvilcraft.lobsterplus.LobsterPlus.REGISTRATE;
 
 public class ModBlocks {
     static {
-        REGISTRATE.defaultCreativeTab(ModItemGroups.Mod_ITEMS.getKey());
+        REGISTRATE.defaultCreativeTab(ModItemGroups.Mod_ITEMS.key());
     }
 
     public static final BlockEntry<LobsterAnvilBlock> LOBSTER_ANVIL = REGISTRATE

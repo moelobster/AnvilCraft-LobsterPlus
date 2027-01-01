@@ -1,7 +1,8 @@
 dependencies {
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+
     // Anvil Lib
-    runtimeOnly(libs.anvillib)
-    compileOnly(libs.bundles.anvillib)
+    api(libs.anvillib)
     interfaceInjectionData(libs.anvillib.recipe)
     interfaceInjectionData(libs.anvillib.moveableEntityBlock)
 
@@ -11,8 +12,9 @@ dependencies {
 
     // JEI
     compileOnlyApi(libs.jei.common.api) { transitive = false }
-    compileOnlyApi(libs.jei.forge.api) { transitive = false }
-    implementation(libs.jei.forge) { transitive = false }
+    compileOnlyApi(libs.jei.neoforge.api) { transitive = false }
+    implementation(libs.jei.neoforge) { transitive = false }
+    runtimeOnly(libs.mezz.config)
 
     // Jade
     implementation(libs.jade)

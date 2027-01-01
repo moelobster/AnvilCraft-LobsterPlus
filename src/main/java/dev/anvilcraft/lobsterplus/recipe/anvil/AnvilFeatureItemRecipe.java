@@ -18,11 +18,12 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
 import java.util.function.Consumer;
 
+@NullMarked
 public class AnvilFeatureItemRecipe extends AbstractProcessRecipe<AnvilFeatureItemRecipe> {
     public static final RecipeSerializer<AnvilFeatureItemRecipe> SERIALIZER = new RecipeSerializer<>(
         RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -57,6 +58,7 @@ public class AnvilFeatureItemRecipe extends AbstractProcessRecipe<AnvilFeatureIt
      *
      * @param itemIngredients 原料物品列表
      * @param results         结果物品列表
+     * @param hasCauldron     炼药锅条件
      * @param hasAnvil        铁砧条件
      */
     public AnvilFeatureItemRecipe(
@@ -76,19 +78,17 @@ public class AnvilFeatureItemRecipe extends AbstractProcessRecipe<AnvilFeatureIt
                 .setHasCauldron(hasCauldron)
                 .setHasAnvil(hasAnvil)
         );
-
     }
 
     @Override
-    public @NonNull RecipeSerializer<AnvilFeatureItemRecipe> getSerializer() {
+    public RecipeSerializer<AnvilFeatureItemRecipe> getSerializer() {
         return SERIALIZER;
     }
 
     @Override
-    public @NonNull RecipeType<AnvilFeatureItemRecipe> getType() {
+    public RecipeType<AnvilFeatureItemRecipe> getType() {
         return ModRecipeTypes.ANVIL_FEATURE.get();
     }
-
 
     /**
      * 创建一个构建器实例
@@ -127,7 +127,8 @@ public class AnvilFeatureItemRecipe extends AbstractProcessRecipe<AnvilFeatureIt
         /**
          * 设置铁砧条件
          *
-         * @param anvil 铁砧方块标签
+         * @param blocks 方块注册表查询器
+         * @param anvil  铁砧方块标签
          * @return 构建器实例
          */
         public AnvilFeatureItemRecipe.Builder anvil(HolderGetter<Block> blocks, TagKey<Block> anvil) {
@@ -149,7 +150,7 @@ public class AnvilFeatureItemRecipe extends AbstractProcessRecipe<AnvilFeatureIt
         }
 
         @Override
-        public @NonNull AnvilFeatureItemRecipe buildRecipe() {
+        public AnvilFeatureItemRecipe buildRecipe() {
             return new AnvilFeatureItemRecipe(
                 this.itemIngredients,
                 this.results,
@@ -159,22 +160,22 @@ public class AnvilFeatureItemRecipe extends AbstractProcessRecipe<AnvilFeatureIt
         }
 
         @Override
-        public void validate(@NonNull Identifier id) {
-            if (itemIngredients.isEmpty()) {
+        public void validate(Identifier id) {
+            if (this.itemIngredients.isEmpty()) {
                 throw new IllegalArgumentException("Recipe ingredients must not be empty, RecipeId: " + id);
             }
-            if (results.isEmpty()) {
+            if (this.results.isEmpty()) {
                 throw new IllegalArgumentException("Recipe result must not be empty, RecipeId: " + id);
             }
         }
 
         @Override
-        public @NonNull String getType() {
+        public String getType() {
             return "anvil_feature_item";
         }
 
         @Override
-        protected @NonNull Builder getThis() {
+        protected Builder getThis() {
             return this;
         }
     }

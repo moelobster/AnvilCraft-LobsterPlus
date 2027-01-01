@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_lobsterplus:lobster_anvil"
+        "recipes": "anvilcraft_lobsterplus:lobster_anvil"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
