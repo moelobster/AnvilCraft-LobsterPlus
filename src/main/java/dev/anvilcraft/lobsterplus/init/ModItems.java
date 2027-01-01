@@ -1,6 +1,7 @@
 package dev.anvilcraft.lobsterplus.init;
 
 import dev.anvilcraft.lib.v2.registrum.util.entry.ItemEntry;
+import dev.anvilcraft.lobsterplus.item.GiantResinStaffItem;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -42,6 +43,12 @@ public class ModItems {
     public static final ItemEntry<Item> COOKED_SHRIMP_PASTE = REGISTRATE
         .item("cooked_shrimp_paste", Item::new)
         .properties(p -> p.food(COOKED_SHRIMP_PASTE_FOOD))
+        .model(DataGenUtil::onlyInfo)
+        .register();
+
+    public static final ItemEntry<GiantResinStaffItem> GIANT_RESIN_STAFF = REGISTRATE
+        .item("giant_resin_staff", GiantResinStaffItem::new)
+        .properties(p -> p.stacksTo(1).durability(256).enchantable(14))
         .model(DataGenUtil::onlyInfo)
         .register();
 

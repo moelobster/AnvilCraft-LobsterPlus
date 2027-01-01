@@ -8,5 +8,6 @@ public class RecipeHandler {
         FastCookingRecipeLoader.init(provider);
         MultiblockConversionRecipeLoader.init(provider);
         TimeWarpRecipeLoader.init(provider);
+        GiantResinStaffRecipeLoader.init(provider);
     }
 }
