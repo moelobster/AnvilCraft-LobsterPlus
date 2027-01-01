@@ -20,7 +20,7 @@ public class ModItemGroups {
                     .displayItems((ctx, entries) -> {
                     })
                     .title(REGISTRATE.addLang("itemGroup", LobsterPlus.of("mod_items"), "AnvilCraft: Lobster Plus"))
-                    .withTabsBefore(dev.dubhe.anvilcraft.init.item.ModItemGroups.ANVILCRAFT_BUILD_BLOCK.getId())
+                    .withTabsBefore(dev.dubhe.anvilcraft.init.item.ModItemGroups.ANVILCRAFT_BUILDING_BLOCKS.getId())
                     .build()
     );
     public static void register(IEventBus modEventBus) {

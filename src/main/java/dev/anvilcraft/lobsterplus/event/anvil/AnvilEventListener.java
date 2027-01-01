@@ -20,7 +20,7 @@ public class AnvilEventListener {
         if (!(hurtedEntity.level() instanceof ServerLevel serverLevel)) return;
         if (!(entity instanceof Zombie zombie)) return;
         Block block = event.getEntity().getBlockState().getBlock();
-        if(!(block instanceof LobsterAnvilBlock anvilBlock))    return;
+        if (!(block instanceof LobsterAnvilBlock)) return;
         zombie.doUnderWaterConversion(serverLevel);
     }
 }
