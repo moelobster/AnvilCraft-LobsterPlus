@@ -19,10 +19,14 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import org.jspecify.annotations.NullMarked;
+
+import java.util.Optional;
 
 @NullMarked
 @EventBusSubscriber(modid = LobsterPlus.MOD_ID)
@@ -129,5 +133,25 @@ public class AnvilEventListener {
             }
         }
         return false;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onShrimpWheelSmearModdedCopper(AnvilEvent.OnLand event) {
+        ServerLevel level = event.getLevel();
+        BlockPos pos = event.getPos();
+        if (!level.getBlockState(pos.below()).is(ModBlocks.SHRIMP_WHEEL)) {
+            return;
+        }
+        BlockPos targetPos = pos.below(2);
+        BlockState targetState = level.getBlockState(targetPos);
+        // 原版铜系列方块已由静态 BlockSmearRecipe 处理，此处仅兜底通过 NeoForge OXIDIZABLES 注册的第三方铜方块
+        if (WeatheringCopper.NEXT_BY_BLOCK.get().containsKey(targetState.getBlock())) {
+            return;
+        }
+        Optional<Block> nextBlock = WeatheringCopper.getNext(targetState.getBlock());
+        if (nextBlock.isEmpty()) {
+            return;
+        }
+        level.setBlockAndUpdate(targetPos, nextBlock.get().withPropertiesOf(targetState));
     }
 }
