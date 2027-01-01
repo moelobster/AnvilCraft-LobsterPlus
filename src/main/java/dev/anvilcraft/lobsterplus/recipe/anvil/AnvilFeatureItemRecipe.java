@@ -18,11 +18,12 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
 import java.util.function.Consumer;
 
+@NullMarked
 public class AnvilFeatureItemRecipe extends AbstractProcessRecipe<AnvilFeatureItemRecipe> {
     public static final RecipeSerializer<AnvilFeatureItemRecipe> SERIALIZER = new RecipeSerializer<>(
         RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -80,12 +81,12 @@ public class AnvilFeatureItemRecipe extends AbstractProcessRecipe<AnvilFeatureIt
     }
 
     @Override
-    public @NonNull RecipeSerializer<AnvilFeatureItemRecipe> getSerializer() {
+    public RecipeSerializer<AnvilFeatureItemRecipe> getSerializer() {
         return SERIALIZER;
     }
 
     @Override
-    public @NonNull RecipeType<AnvilFeatureItemRecipe> getType() {
+    public RecipeType<AnvilFeatureItemRecipe> getType() {
         return ModRecipeTypes.ANVIL_FEATURE.get();
     }
 
@@ -149,7 +150,7 @@ public class AnvilFeatureItemRecipe extends AbstractProcessRecipe<AnvilFeatureIt
         }
 
         @Override
-        public @NonNull AnvilFeatureItemRecipe buildRecipe() {
+        public AnvilFeatureItemRecipe buildRecipe() {
             return new AnvilFeatureItemRecipe(
                 this.itemIngredients,
                 this.results,
@@ -159,7 +160,7 @@ public class AnvilFeatureItemRecipe extends AbstractProcessRecipe<AnvilFeatureIt
         }
 
         @Override
-        public void validate(@NonNull Identifier id) {
+        public void validate(Identifier id) {
             if (itemIngredients.isEmpty()) {
                 throw new IllegalArgumentException("Recipe ingredients must not be empty, RecipeId: " + id);
             }
@@ -169,12 +170,12 @@ public class AnvilFeatureItemRecipe extends AbstractProcessRecipe<AnvilFeatureIt
         }
 
         @Override
-        public @NonNull String getType() {
+        public String getType() {
             return "anvil_feature_item";
         }
 
         @Override
-        protected @NonNull Builder getThis() {
+        protected Builder getThis() {
             return this;
         }
     }

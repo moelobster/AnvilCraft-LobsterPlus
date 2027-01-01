@@ -1,7 +1,7 @@
-// 26.1.2	2026-06-02T23:01:37.6357152	Registrum Provider for anvilcraft_lobsterplus [Registries, Data Maps, , Advancements, Loot Tables, Tags (blocks), Tags (enchantments), Tags (damage_types), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Model Definitions - anvilcraft_lobsterplus, Lang (en_us/en_ud), generic_client_provider, Tags (poi_type)]
+// 26.1.2	2027-01-02T03:51:34.3091339	Registrum Provider for anvilcraft_lobsterplus [Registries, Data Maps, , Advancements, Loot Tables, Tags (blocks), Tags (enchantments), Tags (damage_types), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Model Definitions - anvilcraft_lobsterplus, Lang (en_us/en_ud), generic_client_provider, Tags (poi_type)]
 a3effcc0edd00408a482252083b2ec31723dc9a5 assets/anvilcraft_lobsterplus/items/lobster_anvil.json
-abba4f238f087e068cee90cb8c75cbcb58d93d8c assets/anvilcraft_lobsterplus/lang/en_ud.json
-d8a0905d6d4e024056d96d7e2130f421f210c241 assets/anvilcraft_lobsterplus/lang/en_us.json
+0c942ed948f3449dbc10580f946c0ee65c8746fb assets/anvilcraft_lobsterplus/lang/en_ud.json
+ed7ded264003ee59971be5a2a35ea0fffa7a7b1c assets/anvilcraft_lobsterplus/lang/en_us.json
 28ce79710b8e830c306cdf50261bcfe525b7edf0 data/anvilcraft/advancement/recipes/anvil_feature_block/brain_coral_block.json
 c43e88206e627803c753caef889ea524bf463f41 data/anvilcraft/advancement/recipes/anvil_feature_block/bubble_coral_block.json
 e62afa6edb057858d5553e01849eeb98bbc463f8 data/anvilcraft/advancement/recipes/anvil_feature_block/fire_coral_block.json

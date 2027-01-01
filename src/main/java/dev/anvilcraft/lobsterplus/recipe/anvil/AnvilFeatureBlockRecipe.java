@@ -17,11 +17,13 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 
-
+@NullMarked
 public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureBlockRecipe> {
     public static final RecipeSerializer<AnvilFeatureBlockRecipe> SERIALIZER = new RecipeSerializer<>(
         RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -70,12 +72,12 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
     }
 
     @Override
-    public @NonNull RecipeSerializer<AnvilFeatureBlockRecipe> getSerializer() {
+    public RecipeSerializer<AnvilFeatureBlockRecipe> getSerializer() {
         return SERIALIZER;
     }
 
     @Override
-    public @NonNull RecipeType<AnvilFeatureBlockRecipe> getType() {
+    public RecipeType<AnvilFeatureBlockRecipe> getType() {
         return ModRecipeTypes.ANVIL_FEATURE_BLOCK.get();
     }
 
@@ -95,12 +97,12 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
         /**
          * 输入方块谓词
          */
-        private BlockStatePredicate input = null;
+        private @Nullable BlockStatePredicate input = null;
 
         /**
          * 结果方块
          */
-        private ChanceBlockState result = null;
+        private @Nullable ChanceBlockState result = null;
 
         /**
          * 铁砧条件构建器
@@ -208,12 +210,16 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
 
 
         @Override
-        public @NonNull AnvilFeatureBlockRecipe buildRecipe() {
-            return new AnvilFeatureBlockRecipe(input, result, hasAnvil);
+        public AnvilFeatureBlockRecipe buildRecipe() {
+            return new AnvilFeatureBlockRecipe(
+                Objects.requireNonNull(this.input),
+                Objects.requireNonNull(this.result),
+                this.hasAnvil
+            );
         }
 
         @Override
-        public void validate(@NonNull Identifier id) {
+        public void validate(Identifier id) {
             if (this.input == null) {
                 throw new IllegalArgumentException("Recipe input must not be null, RecipeId: " + id);
             }
@@ -223,13 +229,13 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
         }
 
         @Override
-        public @NonNull String getType() {
+        public String getType() {
             return "anvil_feature_block";
         }
 
         @Override
-        public @NonNull ItemStackTemplate getResult() {
-            return WrapUtils.getItem(this.result);
+        public ItemStackTemplate getResult() {
+            return WrapUtils.getItem(Objects.requireNonNull(this.result));
         }
     }
 }

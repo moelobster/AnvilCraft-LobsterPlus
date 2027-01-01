@@ -7,11 +7,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -24,12 +28,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public class LobsterAnvilBlock extends BetterAnvilBlock implements IHammerRemovable {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     private static final VoxelShape BASE = Block.box(2.0, 0.0, 2.0, 14.0, 4.0, 14.0);
@@ -49,24 +55,24 @@ public class LobsterAnvilBlock extends BetterAnvilBlock implements IHammerRemova
 
     @Override
     public int getDustColor(
-        @NonNull BlockState blockState,
-        @NonNull BlockGetter blockGetter,
-        @NonNull BlockPos blockPos
+        BlockState blockState,
+        BlockGetter blockGetter,
+        BlockPos blockPos
     ) {
         return blockState.getMapColor(blockGetter, blockPos).col;
     }
 
     @Override
-    public @NonNull BlockState getStateForPlacement(BlockPlaceContext context) {
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getClockWise());
     }
 
     @Override
-    protected @NonNull VoxelShape getShape(
+    protected VoxelShape getShape(
         BlockState state,
-        @NonNull BlockGetter level,
-        @NonNull BlockPos pos,
-        @NonNull CollisionContext context
+        BlockGetter level,
+        BlockPos pos,
+        CollisionContext context
     ) {
         Direction direction = state.getValue(FACING);
         return direction.getAxis() == Direction.Axis.X ? X_AXIS_AABB : Z_AXIS_AABB;
@@ -79,10 +85,10 @@ public class LobsterAnvilBlock extends BetterAnvilBlock implements IHammerRemova
 
     @Override
     public void onLand(
-        @NonNull Level level,
-        @NonNull BlockPos pos,
-        @NonNull BlockState state,
-        @NonNull BlockState replaceableState,
+        Level level,
+        BlockPos pos,
+        BlockState state,
+        BlockState replaceableState,
         FallingBlockEntity fallingBlock
     ) {
         if (!fallingBlock.isSilent()) {
@@ -92,8 +98,8 @@ public class LobsterAnvilBlock extends BetterAnvilBlock implements IHammerRemova
 
     @Override
     public void onBrokenAfterFall(
-        @NonNull Level level,
-        @NonNull BlockPos pos,
+        Level level,
+        BlockPos pos,
         FallingBlockEntity fallingBlock
     ) {
         if (!fallingBlock.isSilent()) {
@@ -103,8 +109,8 @@ public class LobsterAnvilBlock extends BetterAnvilBlock implements IHammerRemova
 
     @Override
     protected boolean isPathfindable(
-        @NonNull BlockState state,
-        @NonNull PathComputationType pathComputationType
+        BlockState state,
+        PathComputationType pathComputationType
     ) {
         return false;
     }
@@ -115,21 +121,40 @@ public class LobsterAnvilBlock extends BetterAnvilBlock implements IHammerRemova
     }
 
     @Override
-    protected @NonNull BlockState rotate(BlockState state, Rotation rotation) {
+    protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    public @NonNull DamageSource getFallDamageSource(Entity entity) {
+    public DamageSource getFallDamageSource(Entity entity) {
         return entity.damageSources().anvil(entity);
     }
 
+    @Override
+    public InteractionResult use(
+        BlockState state,
+        Level level,
+        BlockPos pos,
+        Player player,
+        InteractionHand hand,
+        BlockHitResult hit
+    ) {
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        MenuProvider menuProvider = state.getMenuProvider(level, pos);
+        if (menuProvider != null) {
+            player.openMenu(menuProvider);
+            player.awardStat(Stats.INTERACT_WITH_ANVIL);
+        }
+        return InteractionResult.CONSUME;
+    }
 
     @Override
     protected @Nullable MenuProvider getMenuProvider(
-        @NonNull BlockState state,
-        @NonNull Level level,
-        @NonNull BlockPos pos
+        BlockState state,
+        Level level,
+        BlockPos pos
     ) {
         return new SimpleMenuProvider(
             (syncId, inventory, player) ->
