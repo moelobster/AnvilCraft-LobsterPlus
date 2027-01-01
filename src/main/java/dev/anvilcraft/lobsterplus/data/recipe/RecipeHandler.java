@@ -9,5 +9,6 @@ public class RecipeHandler {
         MultiblockConversionRecipeLoader.init(provider);
         TimeWarpRecipeLoader.init(provider);
         GiantResinStaffRecipeLoader.init(provider);
+        BlockSmearRecipeLoader.init(provider);
     }
 }

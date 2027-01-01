@@ -4,6 +4,7 @@ import dev.anvilcraft.lib.v2.registrum.util.entry.BlockEntry;
 import dev.anvilcraft.lobsterplus.block.GiantResinBlock;
 import dev.anvilcraft.lobsterplus.block.LobsterAnvilBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpPasteBlock;
+import dev.anvilcraft.lobsterplus.block.ShrimpWheelBlock;
 import dev.anvilcraft.lobsterplus.data.recipe.RegistrumBlockRecipeLoader;
 import dev.anvilcraft.lobsterplus.item.GiantResinBlockItem;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
@@ -58,8 +59,19 @@ public class ModBlocks {
             .blockstate(DataGenUtil::noExtraModelOrState)
             .loot(GiantResinBlock::loot)
             .item(GiantResinBlockItem::new)
+            .model(DataGenUtil::onlyInfo)
+            .build()
+            .register();
+
+    public static final BlockEntry<ShrimpWheelBlock> SHRIMP_WHEEL = REGISTRATE
+            .block("shrimp_wheel", ShrimpWheelBlock::new)
+            .initialProperties(() -> Blocks.GRINDSTONE)
+            .blockstate(DataGenUtil::noExtraModelOrState)
+            .item()
             .model(DataGenUtil::noExtraModelOrState)
             .build()
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .recipe(RegistrumBlockRecipeLoader::shrimpWheel)
             .register();
 
     public static void register() {

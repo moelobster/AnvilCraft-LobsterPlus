@@ -40,7 +40,7 @@ public class ModItems {
         .properties(p -> p
             .food(SHRIMP_PASTE_FOOD, SHRIMP_PASTE_CONSUMABLE)
             .compostable(ContextIntProviders.COMPOSTABLE_LOW))
-        .model(DataGenUtil::noExtraModelOrState)
+        .model(DataGenUtil::onlyInfo)
         .register();
 
     public static final ItemEntry<Item> COOKED_SHRIMP_PASTE = REGISTRATE
@@ -48,13 +48,13 @@ public class ModItems {
         .properties(p -> p
             .food(COOKED_SHRIMP_PASTE_FOOD)
             .compostable(ContextIntProviders.COMPOSTABLE_LOW))
-        .model(DataGenUtil::noExtraModelOrState)
+        .model(DataGenUtil::onlyInfo)
         .register();
 
     public static final ItemEntry<GiantResinStaffItem> GIANT_RESIN_STAFF = REGISTRATE
         .item("giant_resin_staff", GiantResinStaffItem::new)
         .properties(p -> p.stacksTo(1).durability(256).enchantable(14))
-        .model(DataGenUtil::noExtraModelOrState)
+        .model(DataGenUtil::onlyInfo)
         .register();
 
     public static void register() {

@@ -3,12 +3,14 @@ package dev.anvilcraft.lobsterplus.data.recipe;
 import dev.anvilcraft.lib.v2.registrum.providers.DataGenContext;
 import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumRecipeProvider;
 import dev.anvilcraft.lobsterplus.LobsterPlus;
+import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.anvilcraft.lobsterplus.init.ModItems;
 import dev.dubhe.anvilcraft.data.AnvilCraftDatagen;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -39,5 +41,20 @@ public class RegistrumBlockRecipeLoader {
                 .requires(ctx.get())
                 .unlockedBy(AnvilCraftDatagen.hasItem(ctx.get()), AnvilCraftDatagen.has(lookup, ctx.get()))
                 .save(provider, LobsterPlus.of("shrimp_paste_from_block").toString());
+    }
+
+    public static <T extends Block> void shrimpWheel(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {
+        HolderGetter<Item> lookup = provider.getItems();
+        ShapedRecipeBuilder.shaped(lookup, RecipeCategory.DECORATIONS, ctx.get())
+                .pattern("ISI")
+                .pattern("P P")
+                .define('I', Items.STICK)
+                .define('S', ModBlocks.SHRIMP_PASTE_BLOCK.get())
+                .define('P', ItemTags.PLANKS)
+                .unlockedBy(
+                        AnvilCraftDatagen.hasItem(ModBlocks.SHRIMP_PASTE_BLOCK),
+                        AnvilCraftDatagen.has(lookup, ModBlocks.SHRIMP_PASTE_BLOCK)
+                )
+                .save(provider);
     }
 }

@@ -51,7 +51,7 @@ public final class TimeWarpRecipeLoader {
                 AnvilCraftDatagen.hasItem(ModBlocks.GIANT_RESIN_BLOCK),
                 AnvilCraftDatagen.has(provider.getItems(), ModBlocks.GIANT_RESIN_BLOCK)
             )
-            .save(provider, LobsterPlus.of("time_warp/giant_resin_to_amber_block").toString());
+            .save(provider, LobsterPlus.of("giant_resin_to_amber_block").toString());
 
         ExtendInWorldRecipeBuilder.extendCompatible(ModRecipeTriggers.ON_ANVIL_FALL_ON)
             .hasCauldron(0.0, -1.0, 0.0)
@@ -87,7 +87,7 @@ public final class TimeWarpRecipeLoader {
             )
             .group("time_warp")
             .icon(new ItemStackTemplate(dev.dubhe.anvilcraft.init.block.ModBlocks.MOB_AMBER_BLOCK.asItem()))
-            .save(provider, LobsterPlus.of("time_warp/giant_resin_to_mob_amber_block"));
+            .save(provider, LobsterPlus.of("giant_resin_to_mob_amber_block"));
 
         ExtendInWorldRecipeBuilder.extendCompatible(ModRecipeTriggers.ON_ANVIL_FALL_ON)
             .hasCauldron(0.0, -1.0, 0.0)
@@ -115,6 +115,6 @@ public final class TimeWarpRecipeLoader {
             )
             .group("time_warp")
             .icon(new ItemStackTemplate(dev.dubhe.anvilcraft.init.block.ModBlocks.RESENTFUL_AMBER_BLOCK.asItem()))
-            .save(provider, LobsterPlus.of("time_warp/giant_resin_to_resentful_amber_block"));
+            .save(provider, LobsterPlus.of("giant_resin_to_resentful_amber_block"));
     }
 }
