@@ -2,7 +2,16 @@
   "anvilcraft_lobsterplus.configuration.section.anvilcraft.lobsterplus.synced.toml": "Anvilcraft Lobsterplus Synced Configuration",
   "anvilcraft_lobsterplus.configuration.section.anvilcraft.lobsterplus.synced.toml.title": "Anvilcraft Lobsterplus Synced Configuration",
   "anvilcraft_lobsterplus.configuration.title": "Anvilcraft Lobsterplus Configuration",
+  "block.anvilcraft_lobsterplus.giant_resin_block": "Giant Resin Block",
   "block.anvilcraft_lobsterplus.lobster_anvil": "Lobster Anvil",
+  "block.anvilcraft_lobsterplus.shrimp_paste_block": "Shrimp Paste Block",
+  "block.anvilcraft_lobsterplus.shrimp_wheel": "Shrimp Wheel",
+  "item.anvilcraft_lobsterplus.cooked_shrimp_paste": "Cooked Shrimp Paste",
+  "item.anvilcraft_lobsterplus.giant_resin_block": "Giant Resin Block",
+  "item.anvilcraft_lobsterplus.giant_resin_staff": "Giant Resin Staff",
   "item.anvilcraft_lobsterplus.lobster_anvil": "Lobster Anvil",
+  "item.anvilcraft_lobsterplus.shrimp_paste": "Shrimp Paste",
+  "item.anvilcraft_lobsterplus.shrimp_paste_block": "Shrimp Paste Block",
+  "item.anvilcraft_lobsterplus.shrimp_wheel": "Shrimp Wheel",
   "itemGroup.anvilcraft_lobsterplus.mod_items": "AnvilCraft: Lobster Plus"
 }

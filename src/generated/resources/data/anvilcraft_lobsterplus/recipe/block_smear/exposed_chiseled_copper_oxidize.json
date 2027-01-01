@@ -1,0 +1,14 @@
+{
+  "type": "anvilcraft:block_smear",
+  "inputs": [
+    {
+      "blocks": "anvilcraft_lobsterplus:shrimp_wheel"
+    },
+    {
+      "blocks": "minecraft:chiseled_copper"
+    }
+  ],
+  "result": {
+    "block": "minecraft:exposed_chiseled_copper"
+  }
+}

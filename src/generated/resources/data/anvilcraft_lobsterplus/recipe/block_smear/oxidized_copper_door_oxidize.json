@@ -1,0 +1,14 @@
+{
+  "type": "anvilcraft:block_smear",
+  "inputs": [
+    {
+      "blocks": "anvilcraft_lobsterplus:shrimp_wheel"
+    },
+    {
+      "blocks": "minecraft:weathered_copper_door"
+    }
+  ],
+  "result": {
+    "block": "minecraft:oxidized_copper_door"
+  }
+}
