@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -185,6 +186,9 @@ public class GiantResinStaffEventListener {
         player.setPos(anchorCenterX, player.getY(), anchorCenterZ);
         player.setDeltaMovement(0.0, -GiantResinStaffItem.DESCENT_SPEED_PER_TICK, 0.0);
         player.resetFallDistance();
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.connection.resetFlyingTicks();
+        }
 
         if (player.onGround() || player.verticalCollisionBelow) {
             releaseHang(player, true);

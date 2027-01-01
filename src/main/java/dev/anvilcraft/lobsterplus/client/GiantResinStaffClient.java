@@ -64,7 +64,28 @@ public final class GiantResinStaffClient {
     private static final double HANDLE_CRADLE_TOP_OFFSET = 13.0 / 16.0;
     private static final double MIN_RESIN_STRETCH = 0.125;
 
+    private static @Nullable QuadCollection cachedHandleSource;
+    private static @Nullable ItemQuads cachedHandleQuads;
+    private static @Nullable QuadCollection cachedResinSource;
+    private static @Nullable ItemQuads cachedResinQuads;
+
     private GiantResinStaffClient() {
+    }
+
+    private static ItemQuads getHandleItemQuads(QuadCollection source) {
+        if (cachedHandleSource != source || cachedHandleQuads == null) {
+            cachedHandleSource = source;
+            cachedHandleQuads = ItemQuads.split(source.getAll());
+        }
+        return cachedHandleQuads;
+    }
+
+    private static ItemQuads getResinItemQuads(QuadCollection source) {
+        if (cachedResinSource != source || cachedResinQuads == null) {
+            cachedResinSource = source;
+            cachedResinQuads = ItemQuads.split(source.getAll());
+        }
+        return cachedResinQuads;
     }
 
     public record HangingStaffRenderData(BlockPos anchorPos, double stretch, int lightCoords, boolean hasFoil) {
@@ -170,8 +191,8 @@ public final class GiantResinStaffClient {
             if (handleCollection == null || resinCollection == null) {
                 return;
             }
-            ItemQuads handleQuads = ItemQuads.split(handleCollection.getAll());
-            ItemQuads resinQuads = ItemQuads.split(resinCollection.getAll());
+            ItemQuads handleQuads = getHandleItemQuads(handleCollection);
+            ItemQuads resinQuads = getResinItemQuads(resinCollection);
             Vec3 cameraPos = event.getLevelRenderState().cameraRenderState.pos;
             PoseStack poseStack = event.getPoseStack();
             SubmitNodeCollector collector = event.getSubmitNodeCollector();

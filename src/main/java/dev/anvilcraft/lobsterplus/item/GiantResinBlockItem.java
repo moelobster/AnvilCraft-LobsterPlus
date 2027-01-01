@@ -3,9 +3,12 @@ package dev.anvilcraft.lobsterplus.item;
 import dev.anvilcraft.lobsterplus.block.GiantResinBlock;
 import dev.dubhe.anvilcraft.api.tooltip.providers.IItemTooltipProvider;
 import dev.dubhe.anvilcraft.block.state.Cube3x3PartHalf;
+import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.block.HasMobBlockItem;
 import dev.dubhe.anvilcraft.item.block.ResinBlockItem;
 import dev.dubhe.anvilcraft.item.block.SimpleMultiPartBlockItem;
+import dev.dubhe.anvilcraft.item.property.component.SavedEntity;
+import dev.dubhe.anvilcraft.util.ResentmentUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -14,6 +17,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -57,13 +61,26 @@ public class GiantResinBlockItem extends SimpleMultiPartBlockItem<Cube3x3PartHal
         if (level == null) {
             return;
         }
-        Entity entity = HasMobBlockItem.getMobFromItem(level, stack);
-        if (entity != null) {
-            tooltipAdder.accept(
-                Component.translatable("tooltip.anvilcraft.item.resin_block.stored_mob", entity.getDisplayName())
-                    .withStyle(ChatFormatting.GRAY)
-            );
+        SavedEntity savedEntity = stack.get(ModComponents.SAVED_ENTITY);
+        if (savedEntity == null) {
+            return;
         }
+        Entity entity = HasMobBlockItem.getMobFromItem(level, stack);
+        if (entity == null) {
+            return;
+        }
+        tooltipAdder.accept(
+            Component.literal("- ")
+                .append(entity.getDisplayName())
+                .withStyle(ChatFormatting.DARK_GRAY)
+        );
+        int resentment = savedEntity.isMonster() && entity instanceof LivingEntity living
+            ? ResentmentUtil.getResentment(living)
+            : 0;
+        tooltipAdder.accept(
+            Component.translatable("tooltip.anvilcraft.item.resin_block.resentment", resentment)
+                .withStyle(ChatFormatting.DARK_RED)
+        );
     }
 
     @Override

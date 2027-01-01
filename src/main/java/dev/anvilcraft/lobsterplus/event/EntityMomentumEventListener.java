@@ -20,7 +20,8 @@ import java.util.WeakHashMap;
 @EventBusSubscriber(modid = LobsterPlus.MOD_ID)
 public class EntityMomentumEventListener {
     private static final double MIN_SPEED_SQ = 1.0E-6;
-    private static final Map<Entity, Vec3> PREVIOUS_HORIZONTAL_VELOCITY = new WeakHashMap<>();
+    private static final ThreadLocal<Map<Entity, Vec3>> PREVIOUS_HORIZONTAL_VELOCITY =
+        ThreadLocal.withInitial(WeakHashMap::new);
 
     @SubscribeEvent
     public static void onEntityTickPre(EntityTickEvent.Pre event) {
@@ -28,15 +29,16 @@ public class EntityMomentumEventListener {
         if (entity instanceof LivingEntity) {
             return;
         }
+        Map<Entity, Vec3> velocityMap = PREVIOUS_HORIZONTAL_VELOCITY.get();
         if (HorizontalMomentum.isOnMomentumBlock(entity)) {
             Vec3 movement = entity.getDeltaMovement();
             double horizontalSpeedSq = movement.x * movement.x + movement.z * movement.z;
             if (horizontalSpeedSq > MIN_SPEED_SQ) {
-                PREVIOUS_HORIZONTAL_VELOCITY.put(entity, new Vec3(movement.x, 0.0, movement.z));
+                velocityMap.put(entity, new Vec3(movement.x, 0.0, movement.z));
                 return;
             }
         }
-        PREVIOUS_HORIZONTAL_VELOCITY.remove(entity);
+        velocityMap.remove(entity);
     }
 
     @SubscribeEvent
@@ -45,7 +47,7 @@ public class EntityMomentumEventListener {
         if (entity instanceof LivingEntity) {
             return;
         }
-        Vec3 previous = PREVIOUS_HORIZONTAL_VELOCITY.remove(entity);
+        Vec3 previous = PREVIOUS_HORIZONTAL_VELOCITY.get().remove(entity);
         if (previous == null || entity.horizontalCollision || !HorizontalMomentum.isOnMomentumBlock(entity)) {
             return;
         }

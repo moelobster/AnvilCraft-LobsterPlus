@@ -48,7 +48,7 @@ public class ModBlocks {
 
     public static final BlockEntry<GiantResinBlock> GIANT_RESIN_BLOCK = REGISTRATE
             .block("giant_resin_block", GiantResinBlock::new)
-            .initialProperties(() -> Blocks.HONEY_BLOCK)
+            .initialProperties(() -> Blocks.SLIME_BLOCK)
             .properties(p -> p
                     .noOcclusion()
                     .isViewBlocking((state, level, pos, aabb) -> false)

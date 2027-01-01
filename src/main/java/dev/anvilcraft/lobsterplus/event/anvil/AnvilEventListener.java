@@ -4,6 +4,7 @@ import dev.anvilcraft.lobsterplus.LobsterPlus;
 import dev.anvilcraft.lobsterplus.block.LobsterAnvilBlock;
 import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.anvilcraft.lobsterplus.physics.BounceKinematics;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.event.AnvilEvent;
 import dev.dubhe.anvilcraft.block.workstation.GiantAnvilBlock;
 import dev.dubhe.anvilcraft.entity.FallingGiantAnvilEntity;
@@ -107,6 +108,11 @@ public class AnvilEventListener {
         event.setAnvilDamage(false);
         giantAnvil.removePartsAndUpdate(level, midCenterPos.below());
         FallingGiantAnvilEntity bouncing = FallingGiantAnvilEntity.fall(level, midCenterPos, midCenterState, false);
+        int maxFallDamage = AnvilCraft.CONFIG.world.giantAnvilMaxFallDamage;
+        bouncing.setHurtsEntities(
+            AnvilCraft.CONFIG.world.giantAnvilFallDamagePerBlock,
+            maxFallDamage == -1 ? Integer.MAX_VALUE : maxFallDamage
+        );
         double velocity = BounceKinematics.solveBounceVelocity(
             targetHeight,
             BounceKinematics.FALLING_BLOCK_GRAVITY,
