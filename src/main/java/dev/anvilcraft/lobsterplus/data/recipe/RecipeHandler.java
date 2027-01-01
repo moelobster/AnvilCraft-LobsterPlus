@@ -6,5 +6,7 @@ public class RecipeHandler {
     public static void init(RegistrumRecipeProvider provider) {
         AnvilFeatureRecipeLoader.init(provider);
         FastCookingRecipeLoader.init(provider);
+        MultiblockConversionRecipeLoader.init(provider);
+        TimeWarpRecipeLoader.init(provider);
     }
 }

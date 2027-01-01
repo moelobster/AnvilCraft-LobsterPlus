@@ -3,6 +3,7 @@ package dev.anvilcraft.lobsterplus;
 import com.mojang.logging.LogUtils;
 import dev.anvilcraft.lib.v2.registrum.Registrum;
 import dev.anvilcraft.lobsterplus.data.ModDatagen;
+import dev.anvilcraft.lobsterplus.init.ModBlockEntities;
 import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.anvilcraft.lobsterplus.init.ModItemGroups;
 import dev.anvilcraft.lobsterplus.init.ModItems;
@@ -25,6 +26,7 @@ public class LobsterPlus {
         LOGGER.info("Hello Lobster");
         ModItemGroups.register(modEventBus);
         ModBlocks.register();
+        ModBlockEntities.register();
         ModItems.register();
 
         ModDatagen.init();
