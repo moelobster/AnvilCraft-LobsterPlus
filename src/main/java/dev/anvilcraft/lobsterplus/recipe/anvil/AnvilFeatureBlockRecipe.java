@@ -17,11 +17,13 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 
-
+@NullMarked
 public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureBlockRecipe> {
     public static final RecipeSerializer<AnvilFeatureBlockRecipe> SERIALIZER = new RecipeSerializer<>(
         RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -49,9 +51,9 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
     /**
      * 构造一个铁砧特性配方
      *
-     * @param ingredient    原料方块列表
-     * @param result        结果方块列表
-     * @param hasAnvil      铁砧条件
+     * @param ingredient 原料方块列表
+     * @param result     结果方块列表
+     * @param hasAnvil   铁砧条件
      */
     public AnvilFeatureBlockRecipe(
         BlockStatePredicate ingredient,
@@ -70,12 +72,12 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
     }
 
     @Override
-    public @NonNull RecipeSerializer<AnvilFeatureBlockRecipe> getSerializer() {
+    public RecipeSerializer<AnvilFeatureBlockRecipe> getSerializer() {
         return SERIALIZER;
     }
 
     @Override
-    public @NonNull RecipeType<AnvilFeatureBlockRecipe> getType() {
+    public RecipeType<AnvilFeatureBlockRecipe> getType() {
         return ModRecipeTypes.ANVIL_FEATURE_BLOCK.get();
     }
 
@@ -95,18 +97,17 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
         /**
          * 输入方块谓词
          */
-        private BlockStatePredicate input = null;
+        private @Nullable BlockStatePredicate input = null;
 
         /**
          * 结果方块
          */
-        private ChanceBlockState result = null;
+        private @Nullable ChanceBlockState result = null;
 
         /**
          * 铁砧条件构建器
          */
         private HasAnvil hasAnvil = HasAnvil.DEFAULT;
-
 
         /**
          * 设置输入方块
@@ -116,14 +117,15 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
          * @return 构建器实例
          */
         public AnvilFeatureBlockRecipe.Builder input(BlockStatePredicate input) {
-            this.input = (input);
+            this.input = input;
             return this;
         }
 
         /**
          * 设置输入方块（标签形式）
          *
-         * @param input 输入方块标签
+         * @param blocks 方块注册表查询器
+         * @param input  输入方块标签
          *
          * @return 构建器实例
          */
@@ -140,7 +142,7 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
          * @return 构建器实例
          */
         public AnvilFeatureBlockRecipe.Builder input(Block input) {
-            this.input = (BlockStatePredicate.builder().of(input).build());
+            this.input = BlockStatePredicate.builder().of(input).build();
             return this;
         }
 
@@ -152,7 +154,7 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
          * @return 构建器实例
          */
         public AnvilFeatureBlockRecipe.Builder result(ChanceBlockState result) {
-            this.result = (result);
+            this.result = result;
             return this;
         }
 
@@ -164,7 +166,7 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
          * @return 构建器实例
          */
         public AnvilFeatureBlockRecipe.Builder result(Block block) {
-            this.result = (new ChanceBlockState(block.defaultBlockState(),1.0f));
+            this.result = new ChanceBlockState(block.defaultBlockState(), 1.0f);
             return this;
         }
 
@@ -183,7 +185,8 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
         /**
          * 设置铁砧条件
          *
-         * @param anvil 铁砧方块标签
+         * @param blocks 方块注册表查询器
+         * @param anvil  铁砧方块标签
          *
          * @return 构建器实例
          */
@@ -206,14 +209,17 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
             return this;
         }
 
-
         @Override
-        public @NonNull AnvilFeatureBlockRecipe buildRecipe() {
-            return new AnvilFeatureBlockRecipe(input, result, hasAnvil);
+        public AnvilFeatureBlockRecipe buildRecipe() {
+            return new AnvilFeatureBlockRecipe(
+                Objects.requireNonNull(this.input),
+                Objects.requireNonNull(this.result),
+                this.hasAnvil
+            );
         }
 
         @Override
-        public void validate(@NonNull Identifier id) {
+        public void validate(Identifier id) {
             if (this.input == null) {
                 throw new IllegalArgumentException("Recipe input must not be null, RecipeId: " + id);
             }
@@ -223,13 +229,13 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
         }
 
         @Override
-        public @NonNull String getType() {
+        public String getType() {
             return "anvil_feature_block";
         }
 
         @Override
-        public @NonNull ItemStackTemplate getResult() {
-            return WrapUtils.getItem(this.result);
+        public ItemStackTemplate getResult() {
+            return WrapUtils.getItem(Objects.requireNonNull(this.result));
         }
     }
 }

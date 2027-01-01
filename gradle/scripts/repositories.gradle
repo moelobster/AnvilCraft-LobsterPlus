@@ -2,17 +2,20 @@ repositories {
     mavenLocal()
     exclusiveContent {
         forRepositories(
-                maven { // Anvil Lib
+                maven { // Anvil Lib & AnvilCraft
                     name = "Cjsah Maven"
-                    url = "https://server.cjsah.net:1002/maven/"
+                    url = "https://server.cjsah.net:1002/maven/releases/"
                     content {
                         includeGroup "dev.anvilcraft.lib"
+                        includeGroup "dev.anvilcraft.resource"
+                        includeGroup "dev.dubhe"
                     }
                 },
                 mavenCentral()
         )
         filter {
             includeGroup "dev.anvilcraft.lib"
+            includeGroup "dev.anvilcraft.resource"
             includeGroup "dev.dubhe"
         }
     }
@@ -38,9 +41,14 @@ repositories {
             includeGroup "curse.maven"
         }
     }
-    maven { // Patchouli
+    maven { // Patchouli, JEI
         name = "Jared's maven"
         url = "https://maven.blamejared.com/"
+        content {
+            includeGroup "mezz.jei"
+            includeGroup "net.mezzdev.config"
+            includeGroup "vazkii.patchouli"
+        }
     }
     maven { // Registrate Fork
         name = "Ithundxr Maven"
@@ -71,15 +79,8 @@ repositories {
     maven {
         url "https://maven.su5ed.dev/releases"
     }
-    maven {  // ForgeConfigAPIPort
+    maven { // ForgeConfigAPIPort
         name = "ForgeConfigAPIPort Maven"
         url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
-    }
-    maven {
-        url "https://maven.latvian.dev/releases"
-        content {
-            includeGroup "dev.latvian.mods"
-            includeGroup "dev.latvian.apps"
-        }
     }
 }

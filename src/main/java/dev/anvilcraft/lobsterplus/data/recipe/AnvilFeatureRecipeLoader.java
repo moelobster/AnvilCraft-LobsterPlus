@@ -1,6 +1,7 @@
 package dev.anvilcraft.lobsterplus.data.recipe;
 
 import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumRecipeProvider;
+import dev.anvilcraft.lobsterplus.LobsterPlus;
 import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.anvilcraft.lobsterplus.recipe.anvil.AnvilFeatureBlockRecipe;
 import dev.anvilcraft.lobsterplus.recipe.anvil.AnvilFeatureItemRecipe;
@@ -34,12 +35,12 @@ public class AnvilFeatureRecipeLoader {
             .input(input)
             .result(result)
             .anvil(anvil)
-            .save(provider);
+            .saveWith(provider, LobsterPlus.MOD_ID);
         AnvilFeatureItemRecipe.builder()
             .requires(input)
             .result(result)
             .anvil(anvil)
-            .save(provider);
+            .saveWith(provider, LobsterPlus.MOD_ID);
     }
 
     private static void anvilFeature(RegistrumRecipeProvider provider, Item input, Item result, Block anvil) {
@@ -47,6 +48,6 @@ public class AnvilFeatureRecipeLoader {
             .requires(input)
             .result(result)
             .anvil(anvil)
-            .save(provider);
+            .saveWith(provider, LobsterPlus.MOD_ID);
     }
 }
