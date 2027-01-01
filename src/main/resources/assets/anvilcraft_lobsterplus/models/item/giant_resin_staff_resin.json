@@ -1,8 +1,8 @@
 {
   "credit": "Made with Blockbench",
   "textures": {
-    "0": "anvilcraft_lobsterplus:block/giant_resin_block",
-    "particle": "anvilcraft_lobsterplus:block/giant_resin_block"
+    "0": "anvilcraft_lobsterplus:item/giant_resin_staff_resin",
+    "particle": "anvilcraft_lobsterplus:item/giant_resin_staff_resin"
   },
   "elements": [
     {
