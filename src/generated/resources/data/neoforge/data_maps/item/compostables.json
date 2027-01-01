@@ -1,0 +1,10 @@
+{
+  "values": {
+    "anvilcraft_lobsterplus:cooked_shrimp_paste": {
+      "chance": 0.3
+    },
+    "anvilcraft_lobsterplus:shrimp_paste": {
+      "chance": 0.3
+    }
+  }
+}

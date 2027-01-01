@@ -1,0 +1,14 @@
+{
+  "type": "anvilcraft:block_smear",
+  "inputs": [
+    {
+      "blocks": "anvilcraft_lobsterplus:shrimp_wheel"
+    },
+    {
+      "blocks": "minecraft:copper_golem_statue"
+    }
+  ],
+  "result": {
+    "block": "minecraft:exposed_copper_golem_statue"
+  }
+}

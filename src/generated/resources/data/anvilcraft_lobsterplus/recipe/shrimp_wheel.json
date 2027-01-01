@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:stick",
+    "P": "#minecraft:planks",
+    "S": "anvilcraft_lobsterplus:shrimp_paste_block"
+  },
+  "pattern": [
+    "ISI",
+    "P P"
+  ],
+  "result": {
+    "id": "anvilcraft_lobsterplus:shrimp_wheel"
+  }
+}
