@@ -61,8 +61,10 @@ public final class GiantResinStaffClient {
         new StandaloneModelKey<>(() -> LobsterPlus.of("item/giant_resin_staff_resin").toString());
 
     private static final int[] EMPTY_TINTS = new int[0];
-    private static final double HANDLE_CRADLE_TOP_OFFSET = 13.0 / 16.0;
-    private static final double MIN_RESIN_STRETCH = 0.125;
+    private static final float HANGING_STAFF_SCALE = 0.36F;
+    private static final double HANDLE_CRADLE_TOP_OFFSET = (13.0 / 16.0) * HANGING_STAFF_SCALE;
+    private static final double RESIN_BOTTOM_ABOVE_HEAD = 0.42;
+    private static final double MIN_RESIN_STRETCH = 0.08;
 
     private static @Nullable QuadCollection cachedHandleSource;
     private static @Nullable ItemQuads cachedHandleQuads;
@@ -162,8 +164,9 @@ public final class GiantResinStaffClient {
                 }
                 BlockPos anchorPos = hangState.anchorPos();
                 double playerTopY = Mth.lerp(partialTick, player.yo, player.getY()) + player.getBbHeight();
-                double stretch = Math.max(MIN_RESIN_STRETCH, anchorPos.getY() - playerTopY);
-                BlockPos samplePos = BlockPos.containing(anchorPos.getX() + 0.5, playerTopY, anchorPos.getZ() + 0.5);
+                double resinBottomWorldY = playerTopY + RESIN_BOTTOM_ABOVE_HEAD;
+                double stretch = Math.max(MIN_RESIN_STRETCH, anchorPos.getY() - resinBottomWorldY);
+                BlockPos samplePos = BlockPos.containing(anchorPos.getX() + 0.5, resinBottomWorldY, anchorPos.getZ() + 0.5);
                 int light = LightCoordsUtil.max(
                     LightCoordsUtil.getLightCoords(level, anchorPos.below()),
                     LightCoordsUtil.getLightCoords(level, samplePos)
@@ -201,13 +204,14 @@ public final class GiantResinStaffClient {
                 ItemStackRenderState.FoilType foilType = data.hasFoil()
                     ? ItemStackRenderState.FoilType.STANDARD
                     : ItemStackRenderState.FoilType.NONE;
-                double baseX = data.anchorPos().getX() - cameraPos.x;
+                double centerX = data.anchorPos().getX() + 0.5 - cameraPos.x;
                 double resinBottomY = data.anchorPos().getY() - data.stretch() - cameraPos.y;
-                double baseZ = data.anchorPos().getZ() - cameraPos.z;
+                double centerZ = data.anchorPos().getZ() + 0.5 - cameraPos.z;
 
                 poseStack.pushPose();
-                poseStack.translate(baseX, resinBottomY, baseZ);
-                poseStack.scale(1.0F, (float) data.stretch(), 1.0F);
+                poseStack.translate(centerX, resinBottomY, centerZ);
+                poseStack.scale(HANGING_STAFF_SCALE, (float) data.stretch(), HANGING_STAFF_SCALE);
+                poseStack.translate(-0.5, 0.0, -0.5);
                 collector.submitItem(
                     poseStack,
                     ItemDisplayContext.NONE,
@@ -221,7 +225,9 @@ public final class GiantResinStaffClient {
                 poseStack.popPose();
 
                 poseStack.pushPose();
-                poseStack.translate(baseX, resinBottomY - HANDLE_CRADLE_TOP_OFFSET, baseZ);
+                poseStack.translate(centerX, resinBottomY - HANDLE_CRADLE_TOP_OFFSET, centerZ);
+                poseStack.scale(HANGING_STAFF_SCALE, HANGING_STAFF_SCALE, HANGING_STAFF_SCALE);
+                poseStack.translate(-0.5, 0.0, -0.5);
                 collector.submitItem(
                     poseStack,
                     ItemDisplayContext.NONE,
