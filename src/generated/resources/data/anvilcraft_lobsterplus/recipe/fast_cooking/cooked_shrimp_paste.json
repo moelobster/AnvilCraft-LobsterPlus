@@ -1,0 +1,15 @@
+{
+  "type": "anvilcraft:fast_cooking",
+  "consume": 1000,
+  "fluid": "minecraft:water",
+  "ingredients": [
+    {
+      "items": "anvilcraft_lobsterplus:shrimp_paste"
+    }
+  ],
+  "results": [
+    {
+      "id": "anvilcraft_lobsterplus:cooked_shrimp_paste"
+    }
+  ]
+}

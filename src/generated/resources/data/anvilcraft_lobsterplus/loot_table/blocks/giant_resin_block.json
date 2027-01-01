@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "anvilcraft_lobsterplus:giant_resin_block",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "half": "mid_center"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "anvilcraft:saved_entity"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "anvilcraft_lobsterplus:giant_resin_block"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "anvilcraft_lobsterplus:blocks/giant_resin_block"
+}

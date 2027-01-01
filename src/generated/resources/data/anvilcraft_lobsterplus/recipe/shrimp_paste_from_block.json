@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "anvilcraft_lobsterplus:shrimp_paste_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "anvilcraft_lobsterplus:shrimp_paste"
+  }
+}
