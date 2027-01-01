@@ -5,6 +5,7 @@ import dev.anvilcraft.lib.v2.registrum.Registrum;
 import dev.anvilcraft.lobsterplus.data.ModDatagen;
 import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.anvilcraft.lobsterplus.init.ModItemGroups;
+import dev.anvilcraft.lobsterplus.init.ModItems;
 import dev.anvilcraft.lobsterplus.init.recipe.ModRecipeSerializers;
 import dev.anvilcraft.lobsterplus.init.recipe.ModRecipeTypes;
 import net.minecraft.resources.Identifier;
@@ -24,6 +25,7 @@ public class LobsterPlus {
         LOGGER.info("Hello Lobster");
         ModItemGroups.register(modEventBus);
         ModBlocks.register();
+        ModItems.register();
 
         ModDatagen.init();
         ModRecipeTypes.register(modEventBus);

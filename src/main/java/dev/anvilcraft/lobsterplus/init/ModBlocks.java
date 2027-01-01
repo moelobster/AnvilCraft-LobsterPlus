@@ -2,12 +2,14 @@ package dev.anvilcraft.lobsterplus.init;
 
 import dev.anvilcraft.lib.v2.registrum.util.entry.BlockEntry;
 import dev.anvilcraft.lobsterplus.block.LobsterAnvilBlock;
+import dev.anvilcraft.lobsterplus.block.ShrimpPasteBlock;
 import dev.anvilcraft.lobsterplus.data.recipe.RegistrumBlockRecipeLoader;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import static dev.anvilcraft.lobsterplus.LobsterPlus.REGISTRATE;
 
@@ -28,6 +30,17 @@ public class ModBlocks {
             .recipe(RegistrumBlockRecipeLoader::LobsterAnvil)
             .register();
 
+    public static final BlockEntry<ShrimpPasteBlock> SHRIMP_PASTE_BLOCK = REGISTRATE
+            .block("shrimp_paste_block", ShrimpPasteBlock::new)
+            .initialProperties(() -> Blocks.CLAY)
+            .properties(p -> p.friction(0.989F).strength(0.8F).sound(BlockSoundSets.SLIME_BLOCK))
+            .blockstate(DataGenUtil::noExtraModelOrState)
+            .item()
+            .model(DataGenUtil::noExtraModelOrState)
+            .build()
+            .tag(BlockTags.MINEABLE_WITH_SHOVEL)
+            .recipe(RegistrumBlockRecipeLoader::shrimpPasteBlock)
+            .register();
 
     public static void register() {
     }
