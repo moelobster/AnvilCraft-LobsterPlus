@@ -1,6 +1,8 @@
 neoForge {
     version = libs.versions.neoForge.get()
 
+    accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+
     var isJbr = System.getProperty('java.vm.vendor').contains('JetBrains')
 
     runs {
@@ -21,13 +23,8 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
-        clientData {
+        data {
             clientData()
-            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
-        }
-
-        serverData {
-            serverData()
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
@@ -35,7 +32,9 @@ neoForge {
             if (isJbr) {
                 jvmArgument "-XX:+AllowEnhancedClassRedefinition"
             }
+            jvmArgument "-XX:+IgnoreUnrecognizedVMOptions"
             systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'terminal.jline', 'true'
             logLevel = org.slf4j.event.Level.DEBUG
         }
     }

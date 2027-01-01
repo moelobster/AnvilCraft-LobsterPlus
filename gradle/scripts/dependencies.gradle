@@ -1,7 +1,8 @@
 dependencies {
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+
     // Anvil Lib
-    runtimeOnly(libs.anvillib)
-    compileOnly(libs.bundles.anvillib)
+    api(libs.anvillib)
     interfaceInjectionData(libs.anvillib.recipe)
     interfaceInjectionData(libs.anvillib.moveableEntityBlock)
 

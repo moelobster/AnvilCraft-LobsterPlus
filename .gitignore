@@ -1,2 +1,32 @@
-/.idea/
-/run/
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.idea_modules/
+
+# Compiled / logs / packages
+*.class
+*.log
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+hs_err_pid*
+
+# OS
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
+
+# Gradle & Build
+.gradle/
+gradle-app.setting
+.gradletasknamecache
+build/
+**/build/
+**/.cache/
+.kotlin/
+
+# Minecraft runtime
+run/
+runs/
