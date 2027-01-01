@@ -51,17 +51,6 @@ public final class BounceKinematics {
     }
 
     /**
-     * 求解玩家在 {@code Block#fallOn} 中需要赋予的垂直速度，以补偿 {@code LivingEntity#travelInAir} 在同 tick 末施加的重力与阻力。
-     */
-    public static double solvePlayerFallOnVelocity(double targetHeight, double gravity, double drag) {
-        double nextTickVelocity = solveBounceVelocity(targetHeight, gravity, drag, false);
-        if (nextTickVelocity <= 0.0) {
-            return 0.0;
-        }
-        return nextTickVelocity / drag + gravity;
-    }
-
-    /**
      * 离散模拟初速度为 {@code initialVelocity} 时到达最高点的上升总高度。
      */
     public static double simulateApexHeight(

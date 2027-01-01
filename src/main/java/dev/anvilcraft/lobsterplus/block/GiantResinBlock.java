@@ -106,20 +106,12 @@ public class GiantResinBlock extends SimpleMultiPartBlock<Cube3x3PartHalf> imple
         if (entity instanceof Player player) {
             player.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
             if (!player.isSuppressingBounce() && fallDistance > MIN_PLAYER_BOUNCE_FALL_DISTANCE) {
-                double gravity = player.getGravity();
-                // 客户端在 LivingEntity#travelInAir 同 tick 末尾会再次施加重力与阻力衰减，服务端 doCheckFallDamage 不会
-                double bounceVelocity = level.isClientSide()
-                    ? BounceKinematics.solvePlayerFallOnVelocity(
-                        fallDistance,
-                        gravity,
-                        BounceKinematics.VERTICAL_AIR_DRAG
-                    )
-                    : BounceKinematics.solveBounceVelocity(
-                        fallDistance,
-                        gravity,
-                        BounceKinematics.VERTICAL_AIR_DRAG,
-                        false
-                    );
+                double bounceVelocity = BounceKinematics.solveBounceVelocity(
+                    fallDistance,
+                    player.getGravity(),
+                    BounceKinematics.VERTICAL_AIR_DRAG,
+                    false
+                );
                 Vec3 movement = player.getDeltaMovement();
                 player.setDeltaMovement(movement.x, bounceVelocity, movement.z);
             }
