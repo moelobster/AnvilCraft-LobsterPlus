@@ -1,0 +1,14 @@
+{
+  "type": "anvilcraft:block_smear",
+  "inputs": [
+    {
+      "blocks": "anvilcraft_lobsterplus:shrimp_wheel"
+    },
+    {
+      "blocks": "minecraft:exposed_lightning_rod"
+    }
+  ],
+  "result": {
+    "block": "minecraft:weathered_lightning_rod"
+  }
+}

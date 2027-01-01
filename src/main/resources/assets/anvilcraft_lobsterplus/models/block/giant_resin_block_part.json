@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "anvilcraft_lobsterplus:block/giant_resin_block"
+  }
+}

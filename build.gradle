@@ -38,6 +38,7 @@ tasks.withType(JavaCompile) {
 // 添加资源处理的UTF-8编码支持
 tasks.withType(ProcessResources) {
     filteringCharset = 'UTF-8'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 sourceSets.main.resources {
