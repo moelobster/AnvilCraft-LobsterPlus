@@ -2,6 +2,7 @@ package dev.anvilcraft.lobsterplus.event.anvil;
 
 import dev.anvilcraft.lobsterplus.LobsterPlus;
 import dev.anvilcraft.lobsterplus.block.LobsterAnvilBlock;
+import dev.anvilcraft.lobsterplus.block.ShrimpWheelBlock;
 import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.anvilcraft.lobsterplus.physics.BounceKinematics;
 import dev.dubhe.anvilcraft.AnvilCraft;
@@ -9,6 +10,7 @@ import dev.dubhe.anvilcraft.api.event.AnvilEvent;
 import dev.dubhe.anvilcraft.block.workstation.GiantAnvilBlock;
 import dev.dubhe.anvilcraft.entity.FallingGiantAnvilEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
@@ -19,8 +21,11 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -133,6 +138,30 @@ public class AnvilEventListener {
             }
         }
         return false;
+    }
+
+    @SubscribeEvent
+    public static void onAnvilLandShrimpWheelUnstickPiston(AnvilEvent.OnLand event) {
+        if (event.getEntity() instanceof FallingGiantAnvilEntity) {
+            return;
+        }
+        ServerLevel level = event.getLevel();
+        BlockPos wheelPos = event.getPos().below();
+        BlockState wheelState = level.getBlockState(wheelPos);
+        if (!wheelState.is(ModBlocks.SHRIMP_WHEEL) || wheelState.getValue(ShrimpWheelBlock.FACE) != AttachFace.CEILING) {
+            return;
+        }
+        BlockPos pistonPos = wheelPos.below();
+        BlockState pistonState = level.getBlockState(pistonPos);
+        if (!pistonState.is(Blocks.STICKY_PISTON)
+            || pistonState.getValue(PistonBaseBlock.FACING) != Direction.UP
+            || pistonState.getValue(PistonBaseBlock.EXTENDED)) {
+            return;
+        }
+        BlockState normalPiston = Blocks.PISTON.defaultBlockState()
+            .setValue(PistonBaseBlock.FACING, pistonState.getValue(PistonBaseBlock.FACING))
+            .setValue(PistonBaseBlock.EXTENDED, false);
+        level.setBlockAndUpdate(pistonPos, normalPiston);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
