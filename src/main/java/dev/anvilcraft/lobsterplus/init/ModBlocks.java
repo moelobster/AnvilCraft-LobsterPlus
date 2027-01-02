@@ -1,14 +1,20 @@
 package dev.anvilcraft.lobsterplus.init;
 
 import dev.anvilcraft.lib.v2.registrum.util.entry.BlockEntry;
+import dev.anvilcraft.lobsterplus.LobsterPlus;
+import dev.anvilcraft.lobsterplus.block.ChoppingBoardBlock;
 import dev.anvilcraft.lobsterplus.block.GiantResinBlock;
 import dev.anvilcraft.lobsterplus.block.LobsterAnvilBlock;
+import dev.anvilcraft.lobsterplus.block.SeasoningJarBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpPasteBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpWheelBlock;
+import dev.anvilcraft.lobsterplus.client.renderer.item.SeasoningJarSpecialRenderer;
 import dev.anvilcraft.lobsterplus.data.recipe.RegistrumBlockRecipeLoader;
 import dev.anvilcraft.lobsterplus.item.GiantResinBlockItem;
+import dev.anvilcraft.lobsterplus.item.SeasoningJarBlockItem;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
+import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Blocks;
@@ -72,6 +78,39 @@ public class ModBlocks {
             .build()
             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
             .recipe(RegistrumBlockRecipeLoader::shrimpWheel)
+            .register();
+
+    public static final BlockEntry<SeasoningJarBlock> SEASONING_JAR = REGISTRATE
+            .block("seasoning_jar", SeasoningJarBlock::new)
+            .initialProperties(() -> Blocks.DECORATED_POT)
+            .properties(p -> p.noOcclusion().strength(0.6F))
+            .blockstate(DataGenUtil::noExtraModelOrState)
+            .loot(SeasoningJarBlock::loot)
+            .item(SeasoningJarBlockItem::new)
+            .properties(p -> p.stacksTo(1))
+            .model(() -> (ctx, generator) -> generator.itemModelOutput.accept(
+                    ctx.get(),
+                    ItemModelUtils.specialModel(
+                            LobsterPlus.of("item/seasoning_jar"),
+                            new SeasoningJarSpecialRenderer.Unbaked()
+                    )
+            ))
+            .build()
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .register();
+
+    public static final BlockEntry<ChoppingBoardBlock> CHOPPING_BOARD = REGISTRATE
+            .block("chopping_board", ChoppingBoardBlock::new)
+            .initialProperties(() -> Blocks.IRON_BLOCK)
+            .properties(p -> p.noOcclusion().strength(3.0F, 3.0F))
+            .lang("Processing Table - Chopping Board")
+            .blockstate(DataGenUtil::noExtraModelOrState)
+            .loot(ChoppingBoardBlock::loot)
+            .item()
+            .lang("Processing Table - Chopping Board")
+            .model(DataGenUtil::onlyInfo)
+            .build()
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
             .register();
 
     public static void register() {
