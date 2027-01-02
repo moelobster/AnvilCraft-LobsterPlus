@@ -1,0 +1,104 @@
+name: Build Artifacts
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CI_BUILD: true
+      PR_BUILD: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read gradle.properties
+        id: properties
+        shell: bash
+        run: |
+          set -euo pipefail
+          read_prop() {
+            local key="$1"
+            local value
+            value=$(grep -m 1 -E "^[[:space:]]*${key}[[:space:]]*=" gradle.properties | cut -d'=' -f2- | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || true)
+            if [ -z "$value" ]; then
+              echo "::error::Failed to read '${key}' from gradle.properties"
+              exit 1
+            fi
+            printf '%s' "$value"
+          }
+
+          java_version=$(read_prop "java_version")
+          mod_id=$(read_prop "mod_id")
+
+          echo "java_version=${java_version}" >> "$GITHUB_OUTPUT"
+          echo "mod_id=${mod_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Java ${{ steps.properties.outputs.java_version }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: ${{ steps.properties.outputs.java_version }}
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: ./gradlew build --no-daemon
+
+      - name: Locate main JAR
+        id: artifact
+        shell: bash
+        env:
+          MOD_ID: ${{ steps.properties.outputs.mod_id }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          main_jars=()
+          for jar in build/libs/"${MOD_ID}"-neoforge-*.jar; do
+            case "$jar" in
+              *-sources.jar|*-javadoc.jar|*-shadow.jar|*-slim.jar|*-dev.jar)
+                continue
+                ;;
+              *)
+                main_jars+=("$jar")
+                ;;
+            esac
+          done
+
+          if [ "${#main_jars[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly 1 main JAR in build/libs/, found ${#main_jars[@]}"
+            ls -la build/libs/ || true
+            exit 1
+          fi
+
+          main_jar="${main_jars[0]}"
+          jar_name="$(basename "$main_jar" .jar)"
+          version="${jar_name#"${MOD_ID}"-neoforge-}"
+          artifact_name="$(printf '%s' "${MOD_ID}-neoforge-${version}" | sed 's/[^A-Za-z0-9._+-]/-/g')"
+
+          echo "jar_path=${main_jar}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=${artifact_name}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.artifact.outputs.artifact_name }}
+          path: ${{ steps.artifact.outputs.jar_path }}
+          if-no-files-found: error
+          retention-days: 14
