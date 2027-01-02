@@ -48,6 +48,10 @@ public class GeneSegmentBlockItem extends BlockItem {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
+        if (this.getBlock() == ModBlocks.MODIFY_GENE_SEGMENT.get()
+            && (player == null || !player.isSecondaryUseActive())) {
+            return InteractionResult.PASS;
+        }
         Level level = context.getLevel();
         BlockPos clickedPos = context.getClickedPos();
         BlockState clickedState = level.getBlockState(clickedPos);
@@ -114,8 +118,11 @@ public class GeneSegmentBlockItem extends BlockItem {
             }
         }
 
-        if (!replacing && anchorState.getBlock() instanceof GeneWeaverBlock) {
-            if (GeneChain.getWeaverHeadSegment(level, anchorPos, anchorState) != null) {
+        for (Direction dir : Direction.values()) {
+            BlockPos neighborPos = placePos.relative(dir);
+            BlockState neighborState = level.getBlockState(neighborPos);
+            if (neighborState.getBlock() instanceof GeneWeaverBlock
+                && GeneChain.getWeaverHeadSegment(level, neighborPos, neighborState) != null) {
                 return InteractionResult.FAIL;
             }
         }

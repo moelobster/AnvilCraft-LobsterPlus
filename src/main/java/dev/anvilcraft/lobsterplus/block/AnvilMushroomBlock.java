@@ -97,6 +97,7 @@ public class AnvilMushroomBlock extends VegetationBlock {
             }
         }
 
+        BlockPos originPos = pos;
         BlockPos target = pos.offset(
             random.nextInt(3) - 1,
             random.nextInt(2) - random.nextInt(2),
@@ -114,7 +115,7 @@ public class AnvilMushroomBlock extends VegetationBlock {
         }
 
         if (level.isEmptyBlock(target) && state.canSurvive(level, target)) {
-            boolean lobsterNearby = detectNearbyAnvil(level, pos, target) == AnvilInfluence.LOBSTER_ANVIL;
+            boolean lobsterNearby = detectNearbyAnvil(level, originPos, target) == AnvilInfluence.LOBSTER_ANVIL;
             level.setBlock(target, naturalState(lobsterNearby), Block.UPDATE_CLIENTS);
         }
     }

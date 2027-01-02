@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -51,7 +52,7 @@ public class EatGeneSegmentBlock extends AbstractPortGeneSegmentBlock {
         }
 
         if (targetState.isAir()
-            || !targetState.getFluidState().isEmpty()
+            || targetState.getBlock() instanceof LiquidBlock
             || targetState.getDestroySpeed(level, targetPos) < 0f) {
             return;
         }

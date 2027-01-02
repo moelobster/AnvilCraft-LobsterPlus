@@ -4,14 +4,18 @@ import dev.anvilcraft.lobsterplus.block.entity.GeneWeaverBlockEntity;
 import dev.anvilcraft.lobsterplus.block.entity.gene.WetwareCoreGeneSegmentBlockEntity;
 import dev.anvilcraft.lobsterplus.gene.WetwareOperator;
 import dev.anvilcraft.lobsterplus.init.ModBlockEntities;
+import dev.anvilcraft.lobsterplus.init.ModItems;
+import dev.anvilcraft.lobsterplus.item.GeneSegmentBlockItem;
 import dev.anvilcraft.lobsterplus.item.component.GeneBindingData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -49,6 +53,22 @@ public class WetwareCoreGeneSegmentBlock extends AbstractGeneSegmentBlock implem
         if (level.getBlockEntity(pos) instanceof WetwareCoreGeneSegmentBlockEntity core) {
             core.execute(level);
         }
+    }
+
+    @Override
+    protected InteractionResult useItemOn(
+        ItemStack stack,
+        BlockState state,
+        Level level,
+        BlockPos pos,
+        Player player,
+        InteractionHand hand,
+        BlockHitResult hitResult
+    ) {
+        if (stack.getItem() instanceof GeneSegmentBlockItem || stack.is(ModItems.SHRIMP_PASTE_STAFF)) {
+            return InteractionResult.PASS;
+        }
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override
