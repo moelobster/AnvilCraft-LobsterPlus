@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "anvilcraft_lobsterplus:shrimp_paste_block",
+    "anvilcraft:anvil_hammer"
+  ],
+  "result": {
+    "id": "anvilcraft_lobsterplus:shrimp_paste_staff"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "anvilcraft_lobsterplus:block/gene_weaver"
+    },
+    "facing=east": {
+      "model": "anvilcraft_lobsterplus:block/gene_weaver",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "anvilcraft_lobsterplus:block/gene_weaver",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "anvilcraft_lobsterplus:block/gene_weaver",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "anvilcraft_lobsterplus:block/gene_weaver",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "anvilcraft_lobsterplus:block/gene_weaver",
+      "x": 90
+    }
+  }
+}

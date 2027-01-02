@@ -5,10 +5,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * 模组方块实体能力注册监听器，为调料罐与菜板接入原版漏斗及 AnvilCraft 溜槽。
+ * 模组方块实体能力注册监听器，为调料罐、菜板与营养基因段接入原版漏斗及 AnvilCraft 溜槽。
  */
 @NullMarked
 @EventBusSubscriber(modid = LobsterPlus.MOD_ID)
@@ -27,6 +28,11 @@ public final class ModCapabilities {
             Capabilities.Item.BLOCK,
             ModBlockEntities.CHOPPING_BOARD.get(),
             (blockEntity, side) -> blockEntity.getItemHandler()
+        );
+        event.registerBlockEntity(
+            Capabilities.Item.BLOCK,
+            ModBlockEntities.NUTRITION_GENE_SEGMENT.get(),
+            (blockEntity, side) -> VanillaContainerWrapper.of(blockEntity)
         );
     }
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "anvilcraft_lobsterplus:blank_gene_segment",
+    "B": "anvilcraft_lobsterplus:shrimp_paste",
+    "C": "anvilcraft:processor"
+  },
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "result": {
+    "id": "anvilcraft_lobsterplus:biological_wetware"
+  }
+}

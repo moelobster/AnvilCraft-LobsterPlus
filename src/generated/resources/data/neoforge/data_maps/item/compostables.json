@@ -1,5 +1,8 @@
 {
   "values": {
+    "anvilcraft_lobsterplus:biological_wetware": {
+      "chance": 0.65
+    },
     "anvilcraft_lobsterplus:cooked_shrimp_paste": {
       "chance": 0.3
     },

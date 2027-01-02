@@ -1,0 +1,102 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:anvil_mushroom"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "anvilcraft_lobsterplus:anvil_mushroom",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "lobster_influenced": "false",
+            "natural": "true"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:blank_gene_segment"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "anvilcraft_lobsterplus:anvil_mushroom",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "lobster_influenced": "true",
+            "natural": "true"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:memory_gene_segment",
+          "weight": 618
+        },
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:modify_gene_segment",
+          "weight": 618
+        },
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:jump_gene_segment",
+          "weight": 618
+        },
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:eat_gene_segment",
+          "weight": 618
+        },
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:transport_gene_segment",
+          "weight": 618
+        },
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:excrete_gene_segment",
+          "weight": 618
+        },
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:nutrition_gene_segment",
+          "weight": 618
+        },
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:modifier_gene_segment",
+          "weight": 618
+        },
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:decay_gene_segment",
+          "weight": 618
+        },
+        {
+          "type": "minecraft:item",
+          "name": "anvilcraft_lobsterplus:blank_gene_segment",
+          "weight": 3438
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "anvilcraft_lobsterplus:blocks/anvil_mushroom"
+}
