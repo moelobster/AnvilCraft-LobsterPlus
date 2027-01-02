@@ -1,0 +1,104 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "anvilcraft_lobsterplus:block/jump_gene_segment_core"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "north"
+          },
+          {
+            "next": "north"
+          }
+        ]
+      },
+      "apply": {
+        "model": "anvilcraft_lobsterplus:block/jump_gene_segment_arm"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east"
+          },
+          {
+            "next": "east"
+          }
+        ]
+      },
+      "apply": {
+        "model": "anvilcraft_lobsterplus:block/jump_gene_segment_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "south"
+          },
+          {
+            "next": "south"
+          }
+        ]
+      },
+      "apply": {
+        "model": "anvilcraft_lobsterplus:block/jump_gene_segment_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "west"
+          },
+          {
+            "next": "west"
+          }
+        ]
+      },
+      "apply": {
+        "model": "anvilcraft_lobsterplus:block/jump_gene_segment_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "up"
+          },
+          {
+            "next": "up"
+          }
+        ]
+      },
+      "apply": {
+        "model": "anvilcraft_lobsterplus:block/jump_gene_segment_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "down"
+          },
+          {
+            "next": "down"
+          }
+        ]
+      },
+      "apply": {
+        "model": "anvilcraft_lobsterplus:block/jump_gene_segment_arm",
+        "x": 90
+      }
+    }
+  ]
+}

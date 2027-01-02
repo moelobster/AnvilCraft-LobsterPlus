@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_biological_wetware": {
+      "conditions": {
+        "items": [
+          {
+            "items": "anvilcraft_lobsterplus:biological_wetware"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "anvilcraft_lobsterplus:gene_weaver"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_biological_wetware"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "anvilcraft_lobsterplus:gene_weaver"
+    ]
+  }
+}

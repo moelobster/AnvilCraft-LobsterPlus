@@ -1,0 +1,6 @@
+{
+  "parent": "anvilcraft_lobsterplus:block/gene_segment_core",
+  "textures": {
+    "gene": "anvilcraft_lobsterplus:block/blank_gene_segment"
+  }
+}

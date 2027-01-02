@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "anvilcraft_lobsterplus:blank_gene_segment",
+    "anvilcraft_lobsterplus:biological_wetware"
+  ],
+  "result": {
+    "id": "anvilcraft_lobsterplus:wetware_core_gene_segment"
+  }
+}
