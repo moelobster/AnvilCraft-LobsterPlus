@@ -15,7 +15,7 @@ public class RecipeHandler {
         TimeWarpRecipeLoader.init(provider);
         GiantResinStaffRecipeLoader.init(provider);
         BlockSmearRecipeLoader.init(provider);
-        SpecialRecipeBuilder.special(SeasoningJarRecipe::new)
+        SpecialRecipeBuilder.special(() -> SeasoningJarRecipe.INSTANCE)
             .save(provider, ResourceKey.create(Registries.RECIPE, LobsterPlus.of("seasoning_jar")));
     }
 }

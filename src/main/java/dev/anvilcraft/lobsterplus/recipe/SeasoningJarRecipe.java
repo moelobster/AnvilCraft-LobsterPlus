@@ -24,9 +24,11 @@ import java.util.Optional;
  */
 @NullMarked
 public class SeasoningJarRecipe extends CustomRecipe {
+    public static final SeasoningJarRecipe INSTANCE = new SeasoningJarRecipe();
+
     public static final RecipeSerializer<SeasoningJarRecipe> SERIALIZER = new RecipeSerializer<>(
-        MapCodec.unit(SeasoningJarRecipe::new),
-        StreamCodec.unit(new SeasoningJarRecipe())
+        MapCodec.unit(INSTANCE),
+        StreamCodec.unit(INSTANCE)
     );
 
     @Override
