@@ -17,5 +17,6 @@ public class RecipeHandler {
         BlockSmearRecipeLoader.init(provider);
         SpecialRecipeBuilder.special(() -> SeasoningJarRecipe.INSTANCE)
             .save(provider, ResourceKey.create(Registries.RECIPE, LobsterPlus.of("seasoning_jar")));
+        Issue9RecipeLoader.init(provider);
     }
 }

@@ -1,11 +1,15 @@
 {
+  "advancements.anvilcraft_lobsterplus.counterfeit_shrimp_paste.description": "好像味道还行",
+  "advancements.anvilcraft_lobsterplus.counterfeit_shrimp_paste.title": "假冒伪劣产品",
   "block.anvilcraft_lobsterplus.chopping_board": "加工台 - 菜板",
   "block.anvilcraft_lobsterplus.giant_resin_block": "巨型树脂块",
   "block.anvilcraft_lobsterplus.lobster_anvil": "虾砧",
   "block.anvilcraft_lobsterplus.seasoning_jar": "调料罐",
   "block.anvilcraft_lobsterplus.shrimp_paste_block": "虾滑块",
+  "block.anvilcraft_lobsterplus.shrimp_paste_pressure_plate": "虾滑压力板",
   "block.anvilcraft_lobsterplus.shrimp_wheel": "虾轮",
   "effect.anvilcraft_lobsterplus.affinity": "亲和",
+  "entity.anvilcraft_lobsterplus.shrimp_paste": "投掷的虾滑",
   "food_attribute.anvilcraft_lobsterplus.cocoa": "可可",
   "food_attribute.anvilcraft_lobsterplus.eerie": "诡异",
   "food_attribute.anvilcraft_lobsterplus.fresh": "生鲜",
@@ -29,6 +33,7 @@
   "item.anvilcraft_lobsterplus.seasoning_jar": "调料罐",
   "item.anvilcraft_lobsterplus.shrimp_paste": "虾滑",
   "item.anvilcraft_lobsterplus.shrimp_paste_block": "虾滑块",
+  "item.anvilcraft_lobsterplus.shrimp_paste_pressure_plate": "虾滑压力板",
   "item.anvilcraft_lobsterplus.shrimp_wheel": "虾轮",
   "itemGroup.anvilcraft_lobsterplus.mod_items": "铁砧工艺：虾+",
   "message.anvilcraft_lobsterplus.preference.awakened_dislike": "你对%s产生了厌恶（%s）",
@@ -39,5 +44,6 @@
   "tooltip.anvilcraft_lobsterplus.seasoned": "（已调味）",
   "tooltip.anvilcraft_lobsterplus.seasoning_attributes": "调味料属性：",
   "tooltip.anvilcraft_lobsterplus.seasoning_jar.capacity": "调味料：%s/%s",
-  "tooltip.anvilcraft_lobsterplus.seasoning_jar.more": "  ……以及其他 %s 组"
+  "tooltip.anvilcraft_lobsterplus.seasoning_jar.more": "  ……以及其他 %s 组",
+  "tooltip.anvilcraft_lobsterplus.shrimp_paste": "黏滑二相性"
 }

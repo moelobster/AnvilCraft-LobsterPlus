@@ -1,0 +1,28 @@
+{
+  "parent": "anvilcraft:anvilcraft/root",
+  "criteria": {
+    "craft_counterfeit_shrimp_paste": {
+      "conditions": {
+        "recipes": "anvilcraft_lobsterplus:shrimp_paste_counterfeit"
+      },
+      "trigger": "minecraft:recipe_crafted"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.anvilcraft_lobsterplus.counterfeit_shrimp_paste.description"
+    },
+    "icon": {
+      "id": "anvilcraft_lobsterplus:shrimp_paste"
+    },
+    "title": {
+      "translate": "advancements.anvilcraft_lobsterplus.counterfeit_shrimp_paste.title"
+    }
+  },
+  "requirements": [
+    [
+      "craft_counterfeit_shrimp_paste"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
