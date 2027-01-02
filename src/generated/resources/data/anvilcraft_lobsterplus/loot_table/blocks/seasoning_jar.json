@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "minecraft:pot_decorations",
+                "anvilcraft_lobsterplus:seasoning_jar_contents"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "anvilcraft_lobsterplus:seasoning_jar"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "anvilcraft_lobsterplus:blocks/seasoning_jar"
+}

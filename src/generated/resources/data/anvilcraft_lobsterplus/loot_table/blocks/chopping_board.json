@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "anvilcraft_lobsterplus:cutting_board_wood"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "anvilcraft_lobsterplus:chopping_board"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "anvilcraft_lobsterplus:blocks/chopping_board"
+}
