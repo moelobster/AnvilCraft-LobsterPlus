@@ -21,6 +21,7 @@ public class ModDataMapProvider extends DataMapProvider {
         Compostable shrimpCompostable = new Compostable(0.3f);
         this.builder(NeoForgeDataMaps.COMPOSTABLES)
             .add(ModItems.SHRIMP_PASTE.getId(), shrimpCompostable, false)
-            .add(ModItems.COOKED_SHRIMP_PASTE.getId(), shrimpCompostable, false);
+            .add(ModItems.COOKED_SHRIMP_PASTE.getId(), shrimpCompostable, false)
+            .add(ModItems.BIOLOGICAL_WETWARE.getId(), new Compostable(0.65f), false);
     }
 }

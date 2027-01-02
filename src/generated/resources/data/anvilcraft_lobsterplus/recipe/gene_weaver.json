@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": "anvilcraft_lobsterplus:biological_wetware",
+    "B": "anvilcraft:circuit_board",
+    "C": "minecraft:loom",
+    "D": "anvilcraft:structure_scanner"
+  },
+  "pattern": [
+    "AB",
+    "CD"
+  ],
+  "result": {
+    "id": "anvilcraft_lobsterplus:gene_weaver"
+  }
+}

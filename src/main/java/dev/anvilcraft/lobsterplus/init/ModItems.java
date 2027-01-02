@@ -4,6 +4,7 @@ import dev.anvilcraft.lib.v2.registrum.util.entry.ItemEntry;
 import dev.anvilcraft.lobsterplus.item.GiantResinStaffItem;
 import dev.anvilcraft.lobsterplus.item.SeasoningItem;
 import dev.anvilcraft.lobsterplus.item.ShrimpPasteItem;
+import dev.anvilcraft.lobsterplus.item.ShrimpPasteStaffItem;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -57,6 +58,19 @@ public class ModItems {
     public static final ItemEntry<SeasoningItem> SEASONING = REGISTRATE
         .item("seasoning", SeasoningItem::new)
         .properties(p -> p.stacksTo(64))
+        .model(DataGenUtil::onlyInfo)
+        .register();
+
+    public static final ItemEntry<Item> BIOLOGICAL_WETWARE = REGISTRATE
+        .item("biological_wetware", Item::new)
+        .lang("Biological Wetware")
+        .model(DataGenUtil::onlyInfo)
+        .register();
+
+    public static final ItemEntry<ShrimpPasteStaffItem> SHRIMP_PASTE_STAFF = REGISTRATE
+        .item("shrimp_paste_staff", ShrimpPasteStaffItem::new)
+        .properties(p -> p.stacksTo(1).durability(ShrimpPasteStaffItem.MAX_DURABILITY))
+        .lang("Shrimp Paste Staff")
         .model(DataGenUtil::onlyInfo)
         .register();
 
