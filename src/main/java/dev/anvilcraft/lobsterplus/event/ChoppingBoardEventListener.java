@@ -45,7 +45,8 @@ public final class ChoppingBoardEventListener {
             return;
         }
         if (!level.isClientSide()) {
-            boolean waterlogged = state.getValue(BlockStateProperties.WATERLOGGED);
+            boolean waterlogged = state.hasProperty(BlockStateProperties.WATERLOGGED)
+                && state.getValue(BlockStateProperties.WATERLOGGED);
             BlockState boardState = ModBlocks.CHOPPING_BOARD.getDefaultState()
                 .setValue(ChoppingBoardBlock.WATERLOGGED, waterlogged);
             if (level.setBlock(pos, boardState, Block.UPDATE_ALL)) {
