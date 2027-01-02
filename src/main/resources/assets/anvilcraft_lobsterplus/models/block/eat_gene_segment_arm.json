@@ -1,0 +1,6 @@
+{
+  "parent": "anvilcraft_lobsterplus:block/gene_segment_arm",
+  "textures": {
+    "gene": "anvilcraft_lobsterplus:block/eat_gene_segment"
+  }
+}
