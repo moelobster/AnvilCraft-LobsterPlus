@@ -1,0 +1,8 @@
+{
+  "credit": "Made with Blockbench",
+  "parent": "anvilcraft:block/induction_light_off",
+  "textures": {
+    "0": "anvilcraft_lobsterplus:block/induction_light_beige",
+    "particle": "anvilcraft_lobsterplus:block/induction_light_beige"
+  }
+}
