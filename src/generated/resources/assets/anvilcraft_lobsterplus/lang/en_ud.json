@@ -1,4 +1,6 @@
 {
+  "advancements.anvilcraft_lobsterplus.counterfeit_shrimp_paste.description": "ʎꞁꞁɐnʇɔɐ pooᵷ ʎʇʇǝɹd sǝʇsɐ⟘",
+  "advancements.anvilcraft_lobsterplus.counterfeit_shrimp_paste.title": "ʇɔnpoɹԀ ʇᴉǝɟɹǝʇunoƆ",
   "anvilcraft_lobsterplus.configuration.section.anvilcraft.lobsterplus.server.toml": "uoᴉʇɐɹnᵷᴉɟuoƆ ɹǝʌɹǝS snꞁdɹǝʇsqoꞀ ʇɟɐɹɔꞁᴉʌuⱯ",
   "anvilcraft_lobsterplus.configuration.section.anvilcraft.lobsterplus.server.toml.title": "uoᴉʇɐɹnᵷᴉɟuoƆ ɹǝʌɹǝS snꞁdɹǝʇsqoꞀ ʇɟɐɹɔꞁᴉʌuⱯ",
   "anvilcraft_lobsterplus.configuration.title": "uoᴉʇɐɹnᵷᴉɟuoƆ snꞁdɹǝʇsqoꞀ ʇɟɐɹɔꞁᴉʌuⱯ",
@@ -10,6 +12,7 @@
   "block.anvilcraft_lobsterplus.shrimp_paste_pressure_plate": "ǝʇɐꞁԀ ǝɹnssǝɹԀ ǝʇsɐԀ dɯᴉɹɥS",
   "block.anvilcraft_lobsterplus.shrimp_wheel": "ꞁǝǝɥM dɯᴉɹɥS",
   "effect.anvilcraft_lobsterplus.affinity": "ʎʇᴉuᴉɟɟⱯ",
+  "entity.anvilcraft_lobsterplus.shrimp_paste": "ǝʇsɐԀ dɯᴉɹɥS uʍoɹɥ⟘",
   "food_attribute.anvilcraft_lobsterplus.cocoa": "ɐoɔoƆ",
   "food_attribute.anvilcraft_lobsterplus.eerie": "ǝᴉɹǝƎ",
   "food_attribute.anvilcraft_lobsterplus.fresh": "ɥsǝɹℲ",
@@ -44,5 +47,6 @@
   "tooltip.anvilcraft_lobsterplus.seasoned": "(pǝuosɐǝS)",
   "tooltip.anvilcraft_lobsterplus.seasoning_attributes": ":sǝʇnqᴉɹʇʇⱯ ᵷuᴉuosɐǝS",
   "tooltip.anvilcraft_lobsterplus.seasoning_jar.capacity": "%s/%s :ᵷuᴉuosɐǝS",
-  "tooltip.anvilcraft_lobsterplus.seasoning_jar.more": "ǝɹoɯ %s puɐ˙˙˙  "
+  "tooltip.anvilcraft_lobsterplus.seasoning_jar.more": "ǝɹoɯ %s puɐ˙˙˙  ",
+  "tooltip.anvilcraft_lobsterplus.shrimp_paste": "ʎʇᴉꞁɐnᗡ ʎɹǝddᴉꞁS-ʎʞɔᴉʇS"
 }

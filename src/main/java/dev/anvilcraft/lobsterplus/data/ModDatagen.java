@@ -2,6 +2,7 @@ package dev.anvilcraft.lobsterplus.data;
 
 import dev.anvilcraft.lib.v2.registrum.providers.ProviderType;
 import dev.anvilcraft.lobsterplus.LobsterPlus;
+import dev.anvilcraft.lobsterplus.data.advancement.ModAdvancementsHandler;
 import dev.anvilcraft.lobsterplus.data.lang.LangHandler;
 import dev.anvilcraft.lobsterplus.data.loot.ModGlobalLootModifierProvider;
 import dev.anvilcraft.lobsterplus.data.loot.ModLootTableProvider;
@@ -27,6 +28,7 @@ public class ModDatagen {
     public static void init() {
         REGISTRATE.addDataGenerator(ProviderType.LANG, LangHandler::init);
         REGISTRATE.addDataGenerator(ProviderType.RECIPE, RecipeHandler::init);
+        REGISTRATE.addDataGenerator(ProviderType.ADVANCEMENT, ModAdvancementsHandler::init);
     }
 
     @SubscribeEvent

@@ -3,6 +3,7 @@ package dev.anvilcraft.lobsterplus.init;
 import dev.anvilcraft.lib.v2.registrum.util.entry.ItemEntry;
 import dev.anvilcraft.lobsterplus.item.GiantResinStaffItem;
 import dev.anvilcraft.lobsterplus.item.SeasoningItem;
+import dev.anvilcraft.lobsterplus.item.ShrimpPasteItem;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -35,8 +36,8 @@ public class ModItems {
         .saturationModifier(5f / 14f)
         .build();
 
-    public static final ItemEntry<Item> SHRIMP_PASTE = REGISTRATE
-        .item("shrimp_paste", Item::new)
+    public static final ItemEntry<ShrimpPasteItem> SHRIMP_PASTE = REGISTRATE
+        .item("shrimp_paste", ShrimpPasteItem::new)
         .properties(p -> p.food(SHRIMP_PASTE_FOOD, SHRIMP_PASTE_CONSUMABLE))
         .model(DataGenUtil::onlyInfo)
         .register();
