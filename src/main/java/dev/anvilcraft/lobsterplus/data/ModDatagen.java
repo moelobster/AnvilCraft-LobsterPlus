@@ -32,21 +32,12 @@ public class ModDatagen {
     }
 
     @SubscribeEvent
-    public static void gatherClientData(GatherDataEvent.Client event) {
-        addCustomProviders(event);
-    }
-
-    @SubscribeEvent
-    public static void gatherServerData(GatherDataEvent.Server event) {
-        addCustomProviders(event);
-    }
-
-    private static void addCustomProviders(GatherDataEvent event) {
+    public static void gatherData(GatherDataEvent event) {
         DataGenerator generator = event.getGenerator();
         PackOutput packOutput = generator.getPackOutput();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-        generator.addProvider(true, new ModLootTableProvider(packOutput, lookupProvider));
-        generator.addProvider(true, new ModGlobalLootModifierProvider(packOutput, lookupProvider));
-        generator.addProvider(true, new ModDataMapProvider(packOutput, lookupProvider));
+        generator.addProvider(event.includeServer(), new ModLootTableProvider(packOutput, lookupProvider));
+        generator.addProvider(event.includeServer(), new ModGlobalLootModifierProvider(packOutput, lookupProvider));
+        generator.addProvider(event.includeServer(), new ModDataMapProvider(packOutput, lookupProvider));
     }
 }

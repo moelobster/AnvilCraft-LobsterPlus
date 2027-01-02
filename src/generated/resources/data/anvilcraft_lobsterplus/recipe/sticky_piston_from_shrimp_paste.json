@@ -2,14 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "P": "minecraft:piston",
-    "S": "anvilcraft_lobsterplus:shrimp_paste"
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "S": {
+      "item": "anvilcraft_lobsterplus:shrimp_paste"
+    }
   },
   "pattern": [
     "S",
     "P"
   ],
   "result": {
+    "count": 1,
     "id": "minecraft:sticky_piston"
   }
 }

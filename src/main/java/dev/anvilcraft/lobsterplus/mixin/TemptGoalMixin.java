@@ -2,7 +2,7 @@ package dev.anvilcraft.lobsterplus.mixin;
 
 import dev.anvilcraft.lobsterplus.init.ModMobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Enemy;
@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class TemptGoalMixin {
     @Shadow
     @Final
-    protected Mob mob;
+    protected PathfinderMob mob;
 
     @Shadow
     protected @Nullable Player player;

@@ -7,39 +7,29 @@ import dev.anvilcraft.lobsterplus.item.component.SeasoningJarContents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.PotDecorations;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.TransferPreconditions;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
- * 调料罐方块实体，存储四面纹样陶片与有序调味料队列，并提供事务安全的物品能力接口。
+ * 调料罐方块实体，存储四面纹样陶片与有序调味料队列，并提供物品能力接口。
  */
 @NullMarked
 public class SeasoningJarBlockEntity extends BlockEntity {
@@ -108,12 +98,12 @@ public class SeasoningJarBlockEntity extends BlockEntity {
         return result.removed();
     }
 
-    public ResourceHandler<ItemResource> getItemHandler() {
+    public IItemHandler getItemHandler() {
         return this.itemHandler;
     }
 
     public void wobble(DecoratedPotBlockEntity.WobbleStyle style) {
-        if (this.level == null || this.level.isClientSide()) {
+        if (this.level == null || this.level.isClientSide) {
             return;
         }
         this.level.blockEvent(this.getBlockPos(), this.getBlockState().getBlock(), EVENT_WOBBLE, style.ordinal());
@@ -130,7 +120,7 @@ public class SeasoningJarBlockEntity extends BlockEntity {
     }
 
     private void sendUpdate() {
-        if (this.level == null || this.level.isClientSide()) {
+        if (this.level == null || this.level.isClientSide) {
             return;
         }
         this.level.sendBlockUpdated(
@@ -142,7 +132,7 @@ public class SeasoningJarBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter components) {
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
         super.applyImplicitComponents(components);
         this.decorations = components.getOrDefault(DataComponents.POT_DECORATIONS, PotDecorations.EMPTY);
         this.contents = components.getOrDefault(ModComponents.SEASONING_JAR_CONTENTS.get(), SeasoningJarContents.EMPTY);
@@ -158,31 +148,41 @@ public class SeasoningJarBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput output) {
-        super.removeComponentsFromTag(output);
-        output.discard(TAG_DECORATIONS);
-        output.discard(TAG_CONTENTS);
+    public void removeComponentsFromTag(CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove(TAG_DECORATIONS);
+        tag.remove(TAG_CONTENTS);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        output.store(TAG_DECORATIONS, PotDecorations.CODEC, this.decorations);
-        output.store(TAG_CONTENTS, SeasoningJarContents.CODEC, this.contents);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        PotDecorations.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this.decorations)
+            .result()
+            .ifPresent(encoded -> tag.put(TAG_DECORATIONS, encoded));
+        SeasoningJarContents.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this.contents)
+            .result()
+            .ifPresent(encoded -> tag.put(TAG_CONTENTS, encoded));
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        this.decorations = input.read(TAG_DECORATIONS, PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
-        this.contents = input.read(TAG_CONTENTS, SeasoningJarContents.CODEC).orElse(SeasoningJarContents.EMPTY);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.decorations = tag.contains(TAG_DECORATIONS)
+            ? PotDecorations.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get(TAG_DECORATIONS))
+                .result()
+                .orElse(PotDecorations.EMPTY)
+            : PotDecorations.EMPTY;
+        this.contents = tag.contains(TAG_CONTENTS)
+            ? SeasoningJarContents.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get(TAG_CONTENTS))
+                .result()
+                .orElse(SeasoningJarContents.EMPTY)
+            : SeasoningJarContents.EMPTY;
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
-        this.saveAdditional(output);
-        return output.buildResult();
+        return this.saveCustomOnly(registries);
     }
 
     @Override
@@ -191,111 +191,90 @@ public class SeasoningJarBlockEntity extends BlockEntity {
     }
 
     /**
-     * 事务安全的调料罐物品处理器，支持原版漏斗与 AnvilCraft 溜槽按先入先出顺序存取调味料。
+     * 调料罐物品处理器，支持原版漏斗与 AnvilCraft 溜槽按先入先出顺序存取调味料。
      */
-    private final class SeasoningJarItemHandler extends SnapshotJournal<SeasoningJarContents>
-        implements ResourceHandler<ItemResource> {
+    private final class SeasoningJarItemHandler implements IItemHandler {
         @Override
-        protected SeasoningJarContents createSnapshot() {
-            return SeasoningJarBlockEntity.this.contents;
-        }
-
-        @Override
-        protected void revertToSnapshot(SeasoningJarContents snapshot) {
-            SeasoningJarBlockEntity.this.contents = snapshot;
-        }
-
-        @Override
-        protected void onRootCommit(SeasoningJarContents originalState) {
-            SeasoningJarBlockEntity.this.setChanged();
-            SeasoningJarBlockEntity.this.sendUpdate();
-        }
-
-        @Override
-        public int size() {
+        public int getSlots() {
             return SeasoningJarContents.MAX_CAPACITY;
         }
 
         @Override
-        public ItemResource getResource(int index) {
-            Objects.checkIndex(index, this.size());
-            List<ItemStackTemplate> entries = SeasoningJarBlockEntity.this.contents.entries();
-            if (index >= entries.size()) {
-                return ItemResource.EMPTY;
+        public ItemStack getStackInSlot(int slot) {
+            if (slot < 0 || slot >= SeasoningJarContents.MAX_CAPACITY) {
+                return ItemStack.EMPTY;
             }
-            return ItemResource.of(entries.get(index));
-        }
-
-        @Override
-        public long getAmountAsLong(int index) {
-            Objects.checkIndex(index, this.size());
-            List<ItemStackTemplate> entries = SeasoningJarBlockEntity.this.contents.entries();
-            if (index >= entries.size()) {
-                return 0L;
+            List<ItemStack> entries = SeasoningJarBlockEntity.this.contents.entries();
+            if (slot >= entries.size()) {
+                return ItemStack.EMPTY;
             }
-            return entries.get(index).count();
+            return entries.get(slot).copy();
         }
 
         @Override
-        public long getCapacityAsLong(int index, ItemResource resource) {
-            Objects.checkIndex(index, this.size());
-            if (!resource.isEmpty() && !this.isValid(index, resource)) {
-                return 0L;
-            }
-            return SeasoningJarContents.MAX_CAPACITY;
-        }
-
-        @Override
-        public boolean isValid(int index, ItemResource resource) {
-            Objects.checkIndex(index, this.size());
-            return resource.is(ModItems.SEASONING.get());
-        }
-
-        @Override
-        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            Objects.checkIndex(index, this.size());
-            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
-            if (!resource.is(ModItems.SEASONING.get()) || amount == 0) {
-                return 0;
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (slot < 0 || slot >= SeasoningJarContents.MAX_CAPACITY || stack.isEmpty() || !stack.is(ModItems.SEASONING.get())) {
+                return stack;
             }
             int remaining = SeasoningJarBlockEntity.this.contents.remainingCapacity();
-            int accepted = Math.min(amount, remaining);
+            int accepted = Math.min(stack.getCount(), remaining);
             if (accepted <= 0) {
-                return 0;
+                return stack;
             }
-            this.updateSnapshots(transaction);
-            SeasoningJarContents.InsertResult result = SeasoningJarBlockEntity.this.contents.insert(
-                resource.toStack(accepted)
-            );
-            SeasoningJarBlockEntity.this.contents = result.contents();
-            return result.insertedCount();
+            if (!simulate) {
+                SeasoningJarContents.InsertResult result = SeasoningJarBlockEntity.this.contents.insert(
+                    stack.copyWithCount(accepted)
+                );
+                SeasoningJarBlockEntity.this.contents = result.contents();
+                SeasoningJarBlockEntity.this.setChanged();
+                SeasoningJarBlockEntity.this.sendUpdate();
+            }
+            int leftover = stack.getCount() - accepted;
+            return leftover <= 0 ? ItemStack.EMPTY : stack.copyWithCount(leftover);
         }
 
         @Override
-        public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            Objects.checkIndex(index, this.size());
-            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
-            List<ItemStackTemplate> entries = SeasoningJarBlockEntity.this.contents.entries();
-            if (index >= entries.size() || amount == 0) {
-                return 0;
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (slot < 0 || slot >= SeasoningJarContents.MAX_CAPACITY || amount <= 0) {
+                return ItemStack.EMPTY;
             }
-            ItemStackTemplate entry = entries.get(index);
-            if (!resource.matches(entry)) {
-                return 0;
+            List<ItemStack> entries = SeasoningJarBlockEntity.this.contents.entries();
+            if (slot >= entries.size()) {
+                return ItemStack.EMPTY;
             }
-            int extracted = Math.min(amount, entry.count());
+            ItemStack entry = entries.get(slot);
+            int extracted = Math.min(amount, entry.getCount());
             if (extracted <= 0) {
-                return 0;
+                return ItemStack.EMPTY;
             }
-            this.updateSnapshots(transaction);
-            List<ItemStackTemplate> updated = new ArrayList<>(entries);
-            if (entry.count() > extracted) {
-                updated.set(index, entry.withCount(entry.count() - extracted));
-            } else {
-                updated.remove(index);
+            ItemStack result = entry.copyWithCount(extracted);
+            if (!simulate) {
+                List<ItemStack> updated = new ArrayList<>(entries.size());
+                for (int i = 0; i < entries.size(); i++) {
+                    ItemStack cur = entries.get(i);
+                    if (i == slot) {
+                        if (cur.getCount() > extracted) {
+                            updated.add(cur.copyWithCount(cur.getCount() - extracted));
+                        }
+                    } else {
+                        updated.add(cur.copy());
+                    }
+                }
+                SeasoningJarBlockEntity.this.contents = SeasoningJarContents.of(updated);
+                SeasoningJarBlockEntity.this.setChanged();
+                SeasoningJarBlockEntity.this.sendUpdate();
             }
-            SeasoningJarBlockEntity.this.contents = SeasoningJarContents.of(updated);
-            return extracted;
+            return result;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return SeasoningJarContents.MAX_CAPACITY;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return stack.is(ModItems.SEASONING.get());
         }
     }
 }

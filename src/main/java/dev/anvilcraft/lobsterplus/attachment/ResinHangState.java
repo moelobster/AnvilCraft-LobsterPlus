@@ -5,6 +5,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.InteractionHand;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -19,7 +20,7 @@ public record ResinHangState(boolean active, BlockPos anchorPos, InteractionHand
         ResinHangState::active,
         BlockPos.STREAM_CODEC,
         ResinHangState::anchorPos,
-        InteractionHand.STREAM_CODEC,
+        NeoForgeStreamCodecs.enumCodec(InteractionHand.class),
         ResinHangState::hand,
         ResinHangState::new
     );

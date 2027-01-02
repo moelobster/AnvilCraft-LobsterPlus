@@ -7,7 +7,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
@@ -75,11 +74,9 @@ public class ShrimpPastePressurePlateBlock extends BasePressurePlateBlock {
         BlockState state,
         Level level,
         BlockPos pos,
-        Entity entity,
-        InsideBlockEffectApplier effectApplier,
-        boolean isPrecise
+        Entity entity
     ) {
-        if (!level.isClientSide()) {
+        if (!level.isClientSide) {
             int currentSignal = this.getSignalForState(state);
             int expectedSignal = this.getSignalStrength(level, pos);
             // 首次触发或检测到更高速度实体时立即升档并刷新保持计时，避免高速实体飞掠漏检

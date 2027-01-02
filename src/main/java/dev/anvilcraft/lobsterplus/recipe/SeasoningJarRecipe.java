@@ -3,6 +3,7 @@ package dev.anvilcraft.lobsterplus.recipe;
 import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.anvilcraft.lobsterplus.init.recipe.ModRecipeSerializers;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -10,6 +11,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -24,12 +26,26 @@ import java.util.Optional;
  */
 @NullMarked
 public class SeasoningJarRecipe extends CustomRecipe {
-    public static final SeasoningJarRecipe INSTANCE = new SeasoningJarRecipe();
+    public static final SeasoningJarRecipe INSTANCE = new SeasoningJarRecipe(CraftingBookCategory.MISC);
 
-    public static final RecipeSerializer<SeasoningJarRecipe> SERIALIZER = new RecipeSerializer<>(
-        MapCodec.unit(INSTANCE),
-        StreamCodec.unit(INSTANCE)
-    );
+    public static final RecipeSerializer<SeasoningJarRecipe> SERIALIZER = new RecipeSerializer<>() {
+        private static final MapCodec<SeasoningJarRecipe> CODEC = MapCodec.unit(INSTANCE);
+        private static final StreamCodec<RegistryFriendlyByteBuf, SeasoningJarRecipe> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public MapCodec<SeasoningJarRecipe> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, SeasoningJarRecipe> streamCodec() {
+            return STREAM_CODEC;
+        }
+    };
+
+    public SeasoningJarRecipe(CraftingBookCategory category) {
+        super(category);
+    }
 
     @Override
     public boolean matches(CraftingInput input, Level level) {
@@ -48,7 +64,7 @@ public class SeasoningJarRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         PotDecorations decorations = new PotDecorations(
             toItem(input.getItem(1, 0)),
             toItem(input.getItem(0, 1)),
@@ -58,6 +74,11 @@ public class SeasoningJarRecipe extends CustomRecipe {
         ItemStack result = ModBlocks.SEASONING_JAR.asStack();
         result.set(DataComponents.POT_DECORATIONS, decorations);
         return result;
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return width >= 3 && height >= 3;
     }
 
     @Override

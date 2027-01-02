@@ -7,7 +7,7 @@ import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.anvilcraft.lobsterplus.physics.BounceKinematics;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.event.AnvilEvent;
-import dev.dubhe.anvilcraft.block.workstation.GiantAnvilBlock;
+import dev.dubhe.anvilcraft.block.GiantAnvilBlock;
 import dev.dubhe.anvilcraft.entity.FallingGiantAnvilEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,10 +16,10 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.entity.monster.zombie.Drowned;
-import net.minecraft.world.entity.monster.zombie.Zombie;
-import net.minecraft.world.entity.monster.zombie.ZombieVillager;
-import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WeatheringCopper;
@@ -55,7 +55,7 @@ public class AnvilEventListener {
         if (!(block instanceof LobsterAnvilBlock)) {
             return;
         }
-        zombie.doUnderWaterConversion(serverLevel);
+        zombie.doUnderWaterConversion();
     }
 
     @SubscribeEvent
@@ -64,7 +64,9 @@ public class AnvilEventListener {
         if (event.getEntity() instanceof FallingGiantAnvilEntity) {
             return;
         }
-        ServerLevel level = event.getLevel();
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         BlockPos pos = event.getPos();
         if (!level.getBlockState(pos.below()).is(ModBlocks.GIANT_RESIN_BLOCK)) {
             return;
@@ -91,13 +93,14 @@ public class AnvilEventListener {
             true
         );
         bouncing.setDeltaMovement(0d, velocity, 0d);
-        bouncing.needsSync = true;
         bouncing.hurtMarked = true;
     }
 
     @SubscribeEvent
     public static void onGiantAnvilLand(AnvilEvent.GiantOnLand event) {
-        ServerLevel level = event.getLevel();
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         BlockPos midCenterPos = event.getPos();
         if (!hasGiantResinSupport(level, midCenterPos.below(2))) {
             return;
@@ -115,7 +118,7 @@ public class AnvilEventListener {
         FallingGiantAnvilEntity bouncing = FallingGiantAnvilEntity.fall(level, midCenterPos, midCenterState, false);
         int maxFallDamage = AnvilCraft.CONFIG.world.giantAnvilMaxFallDamage;
         bouncing.setHurtsEntities(
-            AnvilCraft.CONFIG.world.giantAnvilFallDamagePerBlock,
+            (float) AnvilCraft.CONFIG.world.giantAnvilFallDamagePerBlock,
             maxFallDamage == -1 ? Integer.MAX_VALUE : maxFallDamage
         );
         double velocity = BounceKinematics.solveBounceVelocity(
@@ -125,7 +128,6 @@ public class AnvilEventListener {
             true
         );
         bouncing.setDeltaMovement(0d, velocity, 0d);
-        bouncing.needsSync = true;
         bouncing.hurtMarked = true;
     }
 
@@ -145,7 +147,9 @@ public class AnvilEventListener {
         if (event.getEntity() instanceof FallingGiantAnvilEntity) {
             return;
         }
-        ServerLevel level = event.getLevel();
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         BlockPos wheelPos = event.getPos().below();
         BlockState wheelState = level.getBlockState(wheelPos);
         if (!wheelState.is(ModBlocks.SHRIMP_WHEEL) || wheelState.getValue(ShrimpWheelBlock.FACE) != AttachFace.CEILING) {
@@ -166,7 +170,9 @@ public class AnvilEventListener {
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onShrimpWheelSmearModdedCopper(AnvilEvent.OnLand event) {
-        ServerLevel level = event.getLevel();
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         BlockPos pos = event.getPos();
         if (!level.getBlockState(pos.below()).is(ModBlocks.SHRIMP_WHEEL)) {
             return;

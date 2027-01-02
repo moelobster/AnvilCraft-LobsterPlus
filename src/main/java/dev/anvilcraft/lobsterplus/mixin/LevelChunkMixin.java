@@ -19,7 +19,7 @@ public abstract class LevelChunkMixin {
     private void lobsterplus$cleanupSmearedRepeater(
         BlockPos pos,
         BlockState state,
-        int flags,
+        boolean isMoving,
         CallbackInfoReturnable<@Nullable BlockState> cir
     ) {
         @Nullable BlockState oldState = cir.getReturnValue();
@@ -29,7 +29,7 @@ public abstract class LevelChunkMixin {
         LevelChunk thiz = (LevelChunk) (Object) this;
         if (thiz.hasData(ModDataAttachments.SMEARED_REPEATERS)
             && thiz.getData(ModDataAttachments.SMEARED_REPEATERS).remove(pos)) {
-            thiz.markUnsaved();
+            thiz.setUnsaved(true);
         }
     }
 }

@@ -6,7 +6,7 @@ import dev.anvilcraft.lobsterplus.block.InductionLightModeAccessor;
 import dev.anvilcraft.lobsterplus.init.ModDataAttachments;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.entity.InductionLightBlockEntity;
-import dev.dubhe.anvilcraft.block.power.consumer.InductionLightBlock;
+import dev.dubhe.anvilcraft.block.InductionLightBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -138,7 +138,7 @@ public abstract class InductionLightBlockEntityMixin extends BlockEntity impleme
         List<Animal> animals = level.getEntitiesOfClass(
             Animal.class,
             this.getRipeningArea(),
-            animal -> animal.isAlive() && animal.canAgeUp()
+            animal -> animal.isAlive() && animal.isBaby()
         );
         for (Animal animal : animals) {
             int currentAge = animal.getAge();

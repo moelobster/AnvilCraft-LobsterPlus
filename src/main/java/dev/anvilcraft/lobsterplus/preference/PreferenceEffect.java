@@ -56,11 +56,11 @@ public enum PreferenceEffect implements StringRepresentable {
 
     public Holder<MobEffect> mobEffect() {
         return switch (this) {
-            case SPEED -> MobEffects.SPEED;
+            case SPEED -> MobEffects.MOVEMENT_SPEED;
             case NIGHT_VISION -> MobEffects.NIGHT_VISION;
             case AFFINITY -> ModMobEffects.AFFINITY;
             case BLINDNESS -> MobEffects.BLINDNESS;
-            case NAUSEA -> MobEffects.NAUSEA;
+            case NAUSEA -> MobEffects.CONFUSION;
             case WEAKNESS -> MobEffects.WEAKNESS;
         };
     }

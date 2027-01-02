@@ -3,7 +3,7 @@ package dev.anvilcraft.lobsterplus.event;
 import dev.anvilcraft.lobsterplus.LobsterPlus;
 import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.anvilcraft.lobsterplus.item.GiantResinBlockItem;
-import dev.dubhe.anvilcraft.item.block.HasMobBlockItem;
+import dev.dubhe.anvilcraft.block.item.HasMobBlockItem;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -36,7 +36,7 @@ public class GiantResinEventListener {
             return;
         }
         Level level = event.getLevel();
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             GiantResinBlockItem.playResinPlaceSound(level, player, mob.getOnPos(), ModBlocks.GIANT_RESIN_BLOCK.getDefaultState());
         } else {
             HasMobBlockItem.saveMobInItem(level, mob, player, stack);

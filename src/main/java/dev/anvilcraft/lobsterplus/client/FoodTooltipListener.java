@@ -8,12 +8,12 @@ import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.anvilcraft.lobsterplus.init.ModComponents;
 import dev.anvilcraft.lobsterplus.init.ModItems;
 import dev.anvilcraft.lobsterplus.item.SeasoningJarBlockItem;
+import dev.anvilcraft.lobsterplus.item.component.CuttingBoardWood;
 import dev.anvilcraft.lobsterplus.item.component.SeasoningJarContents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -87,15 +87,15 @@ public final class FoodTooltipListener {
                 SeasoningJarContents.MAX_CAPACITY
             ).withStyle(ChatFormatting.GRAY)
         );
-        List<ItemStackTemplate> entries = contents.entries();
+        List<ItemStack> entries = contents.entries();
         int shown = Math.min(entries.size(), MAX_JAR_PREVIEW_LINES);
         for (int i = 0; i < shown; i++) {
-            ItemStackTemplate entry = entries.get(i);
-            ItemStack previewStack = entry.withCount(1).create();
+            ItemStack entry = entries.get(i);
+            ItemStack previewStack = entry.copyWithCount(1);
             FoodAttributes attributes = FoodAttributeCatalog.resolveAttributes(previewStack);
             MutableComponent line = Component.literal("  ")
                 .append(formatInlineAttributes(attributes))
-                .append(Component.literal(" x" + entry.count()).withStyle(ChatFormatting.DARK_GRAY));
+                .append(Component.literal(" x" + entry.getCount()).withStyle(ChatFormatting.DARK_GRAY));
             tooltip.add(line);
         }
         if (entries.size() > shown) {
@@ -109,9 +109,9 @@ public final class FoodTooltipListener {
     }
 
     private static void appendChoppingBoardTooltip(ItemStack stack, List<Component> tooltip) {
-        ItemStackTemplate woodTemplate = stack.get(ModComponents.CUTTING_BOARD_WOOD.get());
-        if (woodTemplate != null) {
-            ItemStack woodStack = woodTemplate.create();
+        CuttingBoardWood wood = stack.get(ModComponents.CUTTING_BOARD_WOOD.get());
+        if (wood != null) {
+            ItemStack woodStack = wood.create();
             if (!woodStack.isEmpty()) {
                 tooltip.add(
                     Component.translatable(

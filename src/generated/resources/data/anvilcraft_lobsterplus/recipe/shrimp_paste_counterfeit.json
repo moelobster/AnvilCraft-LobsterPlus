@@ -2,10 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:slime_ball",
-    "anvilcraft:flour"
+    {
+      "item": "minecraft:slime_ball"
+    },
+    {
+      "item": "anvilcraft:flour"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "anvilcraft_lobsterplus:shrimp_paste"
   }
 }

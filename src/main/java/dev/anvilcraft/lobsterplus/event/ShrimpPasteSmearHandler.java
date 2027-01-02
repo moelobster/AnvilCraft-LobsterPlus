@@ -15,7 +15,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RepeaterBlock;
@@ -71,7 +70,7 @@ public final class ShrimpPasteSmearHandler {
         ItemStack stack,
         boolean consumeItem
     ) {
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             return true;
         }
         if (!(level.getBlockEntity(pos) instanceof DaylightDetectorBlockEntity detector)) {
@@ -96,7 +95,7 @@ public final class ShrimpPasteSmearHandler {
         ItemStack stack,
         boolean consumeItem
     ) {
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             return true;
         }
         ChunkAccess chunk = level.getChunk(
@@ -113,7 +112,7 @@ public final class ShrimpPasteSmearHandler {
             return true;
         }
         smearedSet.add(pos);
-        chunk.markUnsaved();
+        chunk.setUnsaved(true);
         if (!state.getValue(RepeaterBlock.LOCKED)) {
             level.setBlockAndUpdate(pos, state.setValue(RepeaterBlock.LOCKED, true));
         }
@@ -133,7 +132,7 @@ public final class ShrimpPasteSmearHandler {
         if (level instanceof ServerLevel serverLevel) {
             ItemParticleOption particle = new ItemParticleOption(
                 ParticleTypes.ITEM,
-                ItemStackTemplate.fromNonEmptyStack(new ItemStack(ModItems.SHRIMP_PASTE.get()))
+                new ItemStack(ModItems.SHRIMP_PASTE.get())
             );
             serverLevel.sendParticles(
                 particle,

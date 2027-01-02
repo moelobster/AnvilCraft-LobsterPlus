@@ -6,7 +6,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -21,36 +20,36 @@ public final class SeasoningJarContents {
     public static final int MAX_CAPACITY = 64;
     public static final SeasoningJarContents EMPTY = new SeasoningJarContents(List.of());
 
-    public static final Codec<SeasoningJarContents> CODEC = ItemStackTemplate.CODEC.listOf()
+    public static final Codec<SeasoningJarContents> CODEC = ItemStack.CODEC.listOf()
         .xmap(SeasoningJarContents::of, SeasoningJarContents::entries);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SeasoningJarContents> STREAM_CODEC =
-        ItemStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list())
+        ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list())
             .map(SeasoningJarContents::of, SeasoningJarContents::entries);
 
-    private final List<ItemStackTemplate> entries;
+    private final List<ItemStack> entries;
     private final int totalCount;
 
-    private SeasoningJarContents(List<ItemStackTemplate> entries) {
-        List<ItemStackTemplate> normalized = new ArrayList<>();
+    private SeasoningJarContents(List<ItemStack> entries) {
+        List<ItemStack> normalized = new ArrayList<>();
         int count = 0;
-        for (ItemStackTemplate entry : entries) {
-            if (entry.count() <= 0 || entry.item().value() != ModItems.SEASONING.get()) {
+        for (ItemStack entry : entries) {
+            if (entry.isEmpty() || !entry.is(ModItems.SEASONING.get())) {
                 continue;
             }
             int remaining = MAX_CAPACITY - count;
             if (remaining <= 0) {
                 break;
             }
-            int accepted = Math.min(entry.count(), remaining);
-            appendNormalized(normalized, entry.withCount(accepted));
+            int accepted = Math.min(entry.getCount(), remaining);
+            appendNormalized(normalized, entry.copyWithCount(accepted));
             count += accepted;
         }
         this.entries = normalized.isEmpty() ? List.of() : List.copyOf(normalized);
         this.totalCount = count;
     }
 
-    public static SeasoningJarContents of(List<ItemStackTemplate> entries) {
+    public static SeasoningJarContents of(List<ItemStack> entries) {
         if (entries.isEmpty()) {
             return EMPTY;
         }
@@ -58,23 +57,19 @@ public final class SeasoningJarContents {
         return contents.isEmpty() ? EMPTY : contents;
     }
 
-    private static void appendNormalized(List<ItemStackTemplate> target, ItemStackTemplate addition) {
+    private static void appendNormalized(List<ItemStack> target, ItemStack addition) {
         if (!target.isEmpty()) {
             int lastIndex = target.size() - 1;
-            ItemStackTemplate last = target.get(lastIndex);
-            if (isSameTemplate(last, addition)) {
-                target.set(lastIndex, last.withCount(last.count() + addition.count()));
+            ItemStack last = target.get(lastIndex);
+            if (ItemStack.isSameItemSameComponents(last, addition)) {
+                target.set(lastIndex, last.copyWithCount(last.getCount() + addition.getCount()));
                 return;
             }
         }
-        target.add(addition);
+        target.add(addition.copy());
     }
 
-    private static boolean isSameTemplate(ItemStackTemplate a, ItemStackTemplate b) {
-        return a.item().equals(b.item()) && a.components().equals(b.components());
-    }
-
-    public List<ItemStackTemplate> entries() {
+    public List<ItemStack> entries() {
         return this.entries;
     }
 
@@ -97,7 +92,7 @@ public final class SeasoningJarContents {
         if (this.entries.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        return this.entries.getFirst().withCount(1).create();
+        return this.entries.getFirst().copyWithCount(1);
     }
 
     /**
@@ -111,8 +106,11 @@ public final class SeasoningJarContents {
         if (accepted <= 0) {
             return new InsertResult(this, 0);
         }
-        List<ItemStackTemplate> next = new ArrayList<>(this.entries);
-        appendNormalized(next, ItemStackTemplate.fromNonEmptyStack(stack).withCount(accepted));
+        List<ItemStack> next = new ArrayList<>(this.entries.size() + 1);
+        for (ItemStack existing : this.entries) {
+            next.add(existing.copy());
+        }
+        appendNormalized(next, stack.copyWithCount(accepted));
         return new InsertResult(new SeasoningJarContents(next), accepted);
     }
 
@@ -123,11 +121,14 @@ public final class SeasoningJarContents {
         if (this.entries.isEmpty()) {
             return new RemoveResult(this, ItemStack.EMPTY);
         }
-        List<ItemStackTemplate> next = new ArrayList<>(this.entries);
-        ItemStackTemplate head = next.getFirst();
-        ItemStack removed = head.withCount(1).create();
-        if (head.count() > 1) {
-            next.set(0, head.withCount(head.count() - 1));
+        List<ItemStack> next = new ArrayList<>(this.entries.size());
+        for (ItemStack existing : this.entries) {
+            next.add(existing.copy());
+        }
+        ItemStack head = next.getFirst();
+        ItemStack removed = head.copyWithCount(1);
+        if (head.getCount() > 1) {
+            next.set(0, head.copyWithCount(head.getCount() - 1));
         } else {
             next.removeFirst();
         }
@@ -142,12 +143,12 @@ public final class SeasoningJarContents {
         if (!(obj instanceof SeasoningJarContents other)) {
             return false;
         }
-        return this.entries.equals(other.entries);
+        return ItemStack.listMatches(this.entries, other.entries);
     }
 
     @Override
     public int hashCode() {
-        return this.entries.hashCode();
+        return ItemStack.hashStackList(this.entries);
     }
 
     public record InsertResult(SeasoningJarContents contents, int insertedCount) {

@@ -4,14 +4,11 @@ import dev.anvilcraft.lib.v2.registrum.util.entry.ItemEntry;
 import dev.anvilcraft.lobsterplus.item.GiantResinStaffItem;
 import dev.anvilcraft.lobsterplus.item.SeasoningItem;
 import dev.anvilcraft.lobsterplus.item.ShrimpPasteItem;
-import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
+import dev.dubhe.anvilcraft.util.DataGenUtil;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.component.Consumable;
-import net.minecraft.world.item.component.Consumables;
-import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import org.jspecify.annotations.NullMarked;
 
 import static dev.anvilcraft.lobsterplus.LobsterPlus.REGISTRATE;
@@ -25,10 +22,7 @@ public class ModItems {
     private static final FoodProperties SHRIMP_PASTE_FOOD = new FoodProperties.Builder()
         .nutrition(2)
         .saturationModifier(0.25f)
-        .build();
-
-    private static final Consumable SHRIMP_PASTE_CONSUMABLE = Consumables.defaultFood()
-        .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.POISON, 100, 0)))
+        .effect(() -> new MobEffectInstance(MobEffects.POISON, 100, 0), 1.0f)
         .build();
 
     private static final FoodProperties COOKED_SHRIMP_PASTE_FOOD = new FoodProperties.Builder()
@@ -38,26 +32,26 @@ public class ModItems {
 
     public static final ItemEntry<ShrimpPasteItem> SHRIMP_PASTE = REGISTRATE
         .item("shrimp_paste", ShrimpPasteItem::new)
-        .properties(p -> p.food(SHRIMP_PASTE_FOOD, SHRIMP_PASTE_CONSUMABLE))
-        .model(DataGenUtil::onlyInfo)
+        .properties(p -> p.food(SHRIMP_PASTE_FOOD))
+        .model(DataGenUtil::noExtraModelOrState)
         .register();
 
     public static final ItemEntry<Item> COOKED_SHRIMP_PASTE = REGISTRATE
         .item("cooked_shrimp_paste", Item::new)
         .properties(p -> p.food(COOKED_SHRIMP_PASTE_FOOD))
-        .model(DataGenUtil::onlyInfo)
+        .model(DataGenUtil::noExtraModelOrState)
         .register();
 
     public static final ItemEntry<GiantResinStaffItem> GIANT_RESIN_STAFF = REGISTRATE
         .item("giant_resin_staff", GiantResinStaffItem::new)
-        .properties(p -> p.stacksTo(1).durability(256).enchantable(14))
-        .model(DataGenUtil::onlyInfo)
+        .properties(p -> p.stacksTo(1).durability(256))
+        .model(DataGenUtil::noExtraModelOrState)
         .register();
 
     public static final ItemEntry<SeasoningItem> SEASONING = REGISTRATE
         .item("seasoning", SeasoningItem::new)
         .properties(p -> p.stacksTo(64))
-        .model(DataGenUtil::onlyInfo)
+        .model(DataGenUtil::noExtraModelOrState)
         .register();
 
     public static void register() {

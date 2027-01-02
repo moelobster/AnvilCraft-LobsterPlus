@@ -1,6 +1,6 @@
 package dev.anvilcraft.lobsterplus.data.recipe;
 
-import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumRecipeProvider;
+import dev.anvilcraft.lib.v2.registrum.providers.RegistrumRecipeProvider;
 import dev.anvilcraft.lobsterplus.LobsterPlus;
 import dev.anvilcraft.lobsterplus.init.ModItems;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.FastCookingRecipe;

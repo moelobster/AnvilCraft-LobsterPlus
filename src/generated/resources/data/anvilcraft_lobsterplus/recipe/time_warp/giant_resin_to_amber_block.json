@@ -2,14 +2,12 @@
   "type": "anvilcraft:time_warp",
   "ingredients": [
     {
-      "components": {
-        "predicates": {
-          "anvillib:not": {
-            "anvilcraft:saved_entity": {}
-          }
+      "items": "anvilcraft_lobsterplus:giant_resin_block",
+      "predicates": {
+        "anvillib:not": {
+          "anvilcraft:saved_entity": {}
         }
-      },
-      "items": "anvilcraft_lobsterplus:giant_resin_block"
+      }
     }
   ],
   "results": [

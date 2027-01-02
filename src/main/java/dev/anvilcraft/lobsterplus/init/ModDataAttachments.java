@@ -49,7 +49,7 @@ public class ModDataAttachments {
         ATTACHMENT_TYPES.register(
             "food_preference",
             () -> AttachmentType.builder(() -> new PlayerFoodPreferenceData())
-                .serialize(PlayerFoodPreferenceData.MAP_CODEC)
+                .serialize(PlayerFoodPreferenceData.MAP_CODEC.codec())
                 .copyOnDeath()
                 .build()
         );
@@ -64,7 +64,7 @@ public class ModDataAttachments {
         ATTACHMENT_TYPES.register(
             "daylight_detector_smeared",
             () -> AttachmentType.builder(() -> false)
-                .serialize(Codec.BOOL.fieldOf("smeared"), Boolean::booleanValue)
+                .serialize(Codec.BOOL)
                 .sync(new AttachmentSyncHandler<>() {
                     @Override
                     public void write(RegistryFriendlyByteBuf buf, Boolean attachment, boolean initialSync) {
@@ -89,7 +89,7 @@ public class ModDataAttachments {
         ATTACHMENT_TYPES.register(
             "smeared_repeaters",
             () -> AttachmentType.builder(SmearedRepeaterSet::new)
-                .serialize(SmearedRepeaterSet.MAP_CODEC, set -> !set.isEmpty())
+                .serialize(SmearedRepeaterSet.MAP_CODEC.codec())
                 .build()
         );
 
@@ -97,10 +97,7 @@ public class ModDataAttachments {
         ATTACHMENT_TYPES.register(
             "induction_light_mode",
             () -> AttachmentType.builder(() -> InductionLightExtensionMode.NONE)
-                .serialize(
-                    InductionLightExtensionMode.CODEC.fieldOf("mode"),
-                    mode -> mode != InductionLightExtensionMode.NONE
-                )
+                .serialize(InductionLightExtensionMode.CODEC)
                 .sync(new AttachmentSyncHandler<>() {
                     @Override
                     public void write(
@@ -128,7 +125,7 @@ public class ModDataAttachments {
     private static void refreshClientBlockEntityModel(IAttachmentHolder holder) {
         if (holder instanceof BlockEntity blockEntity) {
             Level level = blockEntity.getLevel();
-            if (level != null && level.isClientSide()) {
+            if (level != null && level.isClientSide) {
                 blockEntity.requestModelDataUpdate();
                 level.sendBlockUpdated(
                     blockEntity.getBlockPos(),
@@ -139,6 +136,7 @@ public class ModDataAttachments {
             }
         }
     }
+
     public static void register(IEventBus modEventBus) {
         ATTACHMENT_TYPES.register(modEventBus);
     }

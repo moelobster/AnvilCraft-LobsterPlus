@@ -22,8 +22,8 @@ public class AffinityMobEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
-        if (entity instanceof Player player) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+        if (entity instanceof Player player && entity.level() instanceof ServerLevel level) {
             AffinityPacifier.pacifyNearbyMobs(level, player);
         }
         return true;

@@ -5,10 +5,11 @@ import dev.anvilcraft.lobsterplus.init.ModComponents;
 import dev.anvilcraft.lobsterplus.init.ModItems;
 import dev.anvilcraft.lobsterplus.item.component.SeasoningJarContents;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -30,8 +31,8 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 public class SeasoningJarBlockItem extends BlockItem {
-    private static final int BAR_COLOR = ARGB.colorFromFloat(1f, 0.85f, 0.62f, 0.25f);
-    private static final int FULL_BAR_COLOR = ARGB.colorFromFloat(1f, 0.95f, 0.35f, 0.2f);
+    private static final int BAR_COLOR = FastColor.ARGB32.colorFromFloat(1f, 0.85f, 0.62f, 0.25f);
+    private static final int FULL_BAR_COLOR = FastColor.ARGB32.colorFromFloat(1f, 0.95f, 0.35f, 0.2f);
 
     public SeasoningJarBlockItem(Block block, Properties properties) {
         super(block, properties);
@@ -163,11 +164,12 @@ public class SeasoningJarBlockItem extends BlockItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         BlockHitResult fluidHit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
         if (isValidWaterSourceWash(level, player, held, fluidHit)) {
-            return emptyIntoWater(level, player, held);
+            emptyIntoWater(level, player, held);
+            return InteractionResultHolder.sidedSuccess(held, level.isClientSide);
         }
         return super.use(level, player, hand);
     }
@@ -189,7 +191,7 @@ public class SeasoningJarBlockItem extends BlockItem {
     }
 
     private static InteractionResult emptyIntoWater(Level level, Player player, ItemStack stack) {
-        if (!level.isClientSide()) {
+        if (!level.isClientSide) {
             setContents(stack, SeasoningJarContents.EMPTY);
         }
         player.playSound(SoundEvents.GENERIC_SPLASH, 0.8f, 1.0f + level.getRandom().nextFloat() * 0.2f);

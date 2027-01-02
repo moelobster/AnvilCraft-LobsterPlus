@@ -9,13 +9,12 @@ import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -36,6 +35,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NullMarked;
@@ -111,20 +111,18 @@ public class SeasoningJarBlock extends Block
     }
 
     @Override
-    public BlockState updateShape(
+    protected BlockState updateShape(
         BlockState state,
-        LevelReader level,
-        ScheduledTickAccess ticks,
-        BlockPos pos,
         Direction direction,
-        BlockPos neighborPos,
         BlockState neighborState,
-        RandomSource random
+        LevelAccessor level,
+        BlockPos pos,
+        BlockPos neighborPos
     ) {
         if (state.getValue(WATERLOGGED)) {
-            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
-        return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override
@@ -134,10 +132,10 @@ public class SeasoningJarBlock extends Block
 
     @Override
     public ItemStack getCloneItemStack(
+        BlockState state,
+        HitResult target,
         LevelReader level,
         BlockPos pos,
-        BlockState state,
-        boolean includeData,
         Player player
     ) {
         ItemStack stack = new ItemStack(this);
@@ -151,7 +149,7 @@ public class SeasoningJarBlock extends Block
         LootTable.Builder builder = LootTable.lootTable().withPool(
             LootPool.lootPool()
                 .add(LootItem.lootTableItem(block)
-                    .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                    .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                         .include(DataComponents.POT_DECORATIONS)
                         .include(ModComponents.SEASONING_JAR_CONTENTS.get())))
         );

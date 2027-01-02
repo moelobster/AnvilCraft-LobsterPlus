@@ -3,7 +3,7 @@ package dev.anvilcraft.lobsterplus.data.loot;
 import dev.anvilcraft.lobsterplus.LobsterPlus;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.data.GlobalLootModifierProvider;
 import net.neoforged.neoforge.common.loot.AddTableLootModifier;
@@ -24,9 +24,8 @@ public class ModGlobalLootModifierProvider extends GlobalLootModifierProvider {
             "nautilus_shrimp_paste",
             new AddTableLootModifier(
                 new LootItemCondition[]{
-                    LootTableIdCondition.builder(Identifier.withDefaultNamespace("entities/nautilus")).build()
+                    LootTableIdCondition.builder(ResourceLocation.withDefaultNamespace("entities/drowned")).build()
                 },
-                0,
                 ModLootTables.NAUTILUS_SHRIMP_PASTE
             )
         );

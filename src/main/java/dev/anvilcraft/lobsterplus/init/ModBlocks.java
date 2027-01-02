@@ -9,13 +9,11 @@ import dev.anvilcraft.lobsterplus.block.SeasoningJarBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpPasteBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpPastePressurePlateBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpWheelBlock;
-import dev.anvilcraft.lobsterplus.client.renderer.item.SeasoningJarSpecialRenderer;
 import dev.anvilcraft.lobsterplus.data.recipe.RegistrumBlockRecipeLoader;
 import dev.anvilcraft.lobsterplus.item.GiantResinBlockItem;
 import dev.anvilcraft.lobsterplus.item.SeasoningJarBlockItem;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
-import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
-import net.minecraft.client.data.models.model.ItemModelUtils;
+import dev.dubhe.anvilcraft.util.DataGenUtil;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Blocks;
@@ -35,6 +33,7 @@ public class ModBlocks {
             .properties(p -> p.noOcclusion().isValidSpawn(Blocks::never))
             .blockstate(DataGenUtil::noExtraModelOrState)
             .item()
+            .model(DataGenUtil::noExtraModelOrState)
             .tag(ItemTags.ANVIL)
             .build()
             .tag(BlockTags.ANVIL, BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.NON_MAGNETIC, ModBlockTags.CANT_BROKEN_ANVIL)
@@ -65,7 +64,7 @@ public class ModBlocks {
             .blockstate(DataGenUtil::noExtraModelOrState)
             .loot(GiantResinBlock::loot)
             .item(GiantResinBlockItem::new)
-            .model(DataGenUtil::onlyInfo)
+            .model(DataGenUtil::noExtraModelOrState)
             .build()
             .register();
 
@@ -88,13 +87,7 @@ public class ModBlocks {
             .loot(SeasoningJarBlock::loot)
             .item(SeasoningJarBlockItem::new)
             .properties(p -> p.stacksTo(1))
-            .model(() -> (ctx, generator) -> generator.itemModelOutput.accept(
-                    ctx.get(),
-                    ItemModelUtils.specialModel(
-                            LobsterPlus.of("item/seasoning_jar"),
-                            new SeasoningJarSpecialRenderer.Unbaked()
-                    )
-            ))
+            .model(DataGenUtil::noExtraModelOrState)
             .build()
             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
             .register();
@@ -107,8 +100,7 @@ public class ModBlocks {
             .blockstate(DataGenUtil::noExtraModelOrState)
             .loot(ChoppingBoardBlock::loot)
             .item()
-            .lang("Processing Table - Chopping Board")
-            .model(DataGenUtil::onlyInfo)
+            .model(DataGenUtil::noExtraModelOrState)
             .build()
             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
             .register();
@@ -116,7 +108,7 @@ public class ModBlocks {
     public static final BlockEntry<ShrimpPastePressurePlateBlock> SHRIMP_PASTE_PRESSURE_PLATE = REGISTRATE
             .block("shrimp_paste_pressure_plate", ShrimpPastePressurePlateBlock::new)
             .initialProperties(() -> Blocks.STONE_PRESSURE_PLATE)
-            .properties(p -> p.noCollision().strength(0.5f).pushReaction(PushReaction.DESTROY))
+            .properties(p -> p.noCollission().strength(0.5f).pushReaction(PushReaction.DESTROY))
             .blockstate(DataGenUtil::noExtraModelOrState)
             .item()
             .model(DataGenUtil::noExtraModelOrState)

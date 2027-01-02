@@ -4,7 +4,7 @@ import dev.anvilcraft.lobsterplus.attachment.InductionLightExtensionMode;
 import dev.anvilcraft.lobsterplus.block.InductionLightModeAccessor;
 import dev.anvilcraft.lobsterplus.init.ModDataAttachments;
 import dev.dubhe.anvilcraft.block.entity.InductionLightBlockEntity;
-import dev.dubhe.anvilcraft.block.power.consumer.InductionLightBlock;
+import dev.dubhe.anvilcraft.block.InductionLightBlock;
 import dev.dubhe.anvilcraft.block.state.LightColor;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import net.minecraft.core.BlockPos;
@@ -34,7 +34,7 @@ public final class InductionLightModeHandler {
         if (!state.is(ModBlocks.INDUCTION_LIGHT)) {
             return false;
         }
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             return true;
         }
         if (!(level.getBlockEntity(pos) instanceof InductionLightBlockEntity blockEntity)) {
@@ -56,7 +56,7 @@ public final class InductionLightModeHandler {
     }
 
     public static void clearExtensionMode(Level level, BlockPos pos) {
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             return;
         }
         if (!(level.getBlockEntity(pos) instanceof InductionLightBlockEntity blockEntity)) {

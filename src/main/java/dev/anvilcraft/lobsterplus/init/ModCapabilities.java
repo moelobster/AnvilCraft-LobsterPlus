@@ -19,12 +19,12 @@ public final class ModCapabilities {
     @SubscribeEvent
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(
-            Capabilities.Item.BLOCK,
+            Capabilities.ItemHandler.BLOCK,
             ModBlockEntities.SEASONING_JAR.get(),
             (blockEntity, side) -> blockEntity.getItemHandler()
         );
         event.registerBlockEntity(
-            Capabilities.Item.BLOCK,
+            Capabilities.ItemHandler.BLOCK,
             ModBlockEntities.CHOPPING_BOARD.get(),
             (blockEntity, side) -> blockEntity.getItemHandler()
         );

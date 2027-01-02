@@ -1,11 +1,11 @@
 package dev.anvilcraft.lobsterplus.data.recipe;
 
-import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumRecipeProvider;
+import dev.anvilcraft.lib.v2.registrum.providers.RegistrumRecipeProvider;
+import dev.anvilcraft.lib.v2.util.predicate.BlockStatePredicate;
 import dev.anvilcraft.lobsterplus.LobsterPlus;
 import dev.anvilcraft.lobsterplus.block.GiantResinBlock;
 import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.dubhe.anvilcraft.block.state.Cube3x3PartHalf;
-import dev.dubhe.anvilcraft.recipe.multiblock.BlockPredicateWithState;
 import dev.dubhe.anvilcraft.recipe.multiblock.MultiblockConversionRecipe;
 import org.jspecify.annotations.NullMarked;
 
@@ -60,8 +60,9 @@ public final class MultiblockConversionRecipeLoader {
         for (Map.Entry<Character, Cube3x3PartHalf> entry : OUTPUT_PARTS.entrySet()) {
             builder.outputSymbol(
                 entry.getKey(),
-                BlockPredicateWithState.of(ModBlocks.GIANT_RESIN_BLOCK.get())
-                    .hasState(GiantResinBlock.HALF, entry.getValue())
+                BlockStatePredicate.builder()
+                    .of(ModBlocks.GIANT_RESIN_BLOCK.get())
+                    .with(GiantResinBlock.HALF, entry.getValue())
             );
         }
 
