@@ -1,6 +1,7 @@
 package dev.anvilcraft.lobsterplus.init.recipe;
 
 import dev.anvilcraft.lobsterplus.LobsterPlus;
+import dev.anvilcraft.lobsterplus.recipe.SeasoningJarRecipe;
 import dev.anvilcraft.lobsterplus.recipe.anvil.AnvilFeatureBlockRecipe;
 import dev.anvilcraft.lobsterplus.recipe.anvil.AnvilFeatureItemRecipe;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +26,12 @@ public class ModRecipeSerializers {
         DF.register(
             "anvil_feature_item",
             () -> AnvilFeatureItemRecipe.SERIALIZER
+        );
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SeasoningJarRecipe>> SEASONING_JAR =
+        DF.register(
+            "seasoning_jar",
+            () -> SeasoningJarRecipe.SERIALIZER
         );
 
     public static void register(IEventBus bus) {
