@@ -5,23 +5,21 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.NullMarked;
 
-import java.util.function.Consumer;
+import java.util.List;
 
 /**
  * 虾滑物品，兼具食物与可投掷弹射物特性。
@@ -40,16 +38,15 @@ public class ShrimpPasteItem extends Item implements ProjectileItem {
     public void appendHoverText(
         ItemStack stack,
         TooltipContext context,
-        TooltipDisplay display,
-        Consumer<Component> builder,
+        List<Component> tooltipComponents,
         TooltipFlag tooltipFlag
     ) {
-        builder.accept(Component.translatable("tooltip.anvilcraft_lobsterplus.shrimp_paste")
+        tooltipComponents.add(Component.translatable("tooltip.anvilcraft_lobsterplus.shrimp_paste")
             .withStyle(ChatFormatting.GRAY));
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (!player.isShiftKeyDown() && !player.getAbilities().instabuild && player.getFoodData().needsFood()) {
             return super.use(level, player, hand);
         }
@@ -64,20 +61,14 @@ public class ShrimpPasteItem extends Item implements ProjectileItem {
             0.5f,
             0.4f / (level.getRandom().nextFloat() * 0.4f + 0.85f)
         );
-        if (level instanceof ServerLevel serverLevel) {
-            Projectile.spawnProjectileFromRotation(
-                ShrimpPasteProjectile::new,
-                serverLevel,
-                itemStack,
-                player,
-                0f,
-                THROW_SPEED,
-                THROW_INACCURACY
-            );
+        if (!level.isClientSide) {
+            ShrimpPasteProjectile projectile = new ShrimpPasteProjectile(level, player, itemStack.copyWithCount(1));
+            projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0f, THROW_SPEED, THROW_INACCURACY);
+            level.addFreshEntity(projectile);
         }
         player.awardStat(Stats.ITEM_USED.get(this));
         itemStack.consume(1, player);
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide);
     }
 
     @Override

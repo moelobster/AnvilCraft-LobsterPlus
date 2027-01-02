@@ -92,7 +92,7 @@ public class LobsterAnvilBlock extends BetterAnvilBlock implements IHammerRemova
         FallingBlockEntity fallingBlock
     ) {
         if (!fallingBlock.isSilent()) {
-            level.playSound(null, pos, SoundEvents.BABY_NAUTILUS_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
@@ -139,7 +139,7 @@ public class LobsterAnvilBlock extends BetterAnvilBlock implements IHammerRemova
         InteractionHand hand,
         BlockHitResult hit
     ) {
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
         MenuProvider menuProvider = state.getMenuProvider(level, pos);

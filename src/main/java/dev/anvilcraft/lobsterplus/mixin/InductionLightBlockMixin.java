@@ -1,7 +1,7 @@
 package dev.anvilcraft.lobsterplus.mixin;
 
 import dev.anvilcraft.lobsterplus.event.InductionLightModeHandler;
-import dev.dubhe.anvilcraft.block.power.consumer.InductionLightBlock;
+import dev.dubhe.anvilcraft.block.InductionLightBlock;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.ItemTags;
@@ -32,7 +32,7 @@ public abstract class InductionLightBlockMixin {
         BlockHitResult hit,
         CallbackInfoReturnable<InteractionResult> cir
     ) {
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             return;
         }
         ItemStack itemInHand = player.getItemInHand(hand);

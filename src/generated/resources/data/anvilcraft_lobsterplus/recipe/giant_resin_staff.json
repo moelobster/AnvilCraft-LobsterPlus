@@ -2,10 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "anvilcraft:anvil_hammer",
-    "anvilcraft_lobsterplus:giant_resin_block"
+    {
+      "item": "anvilcraft:anvil_hammer"
+    },
+    {
+      "item": "anvilcraft_lobsterplus:giant_resin_block"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "anvilcraft_lobsterplus:giant_resin_staff"
   }
 }

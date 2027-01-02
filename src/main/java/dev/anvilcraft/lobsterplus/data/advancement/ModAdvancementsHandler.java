@@ -7,11 +7,8 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.criterion.RecipeCraftedTrigger;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.advancements.critereon.RecipeCraftedTrigger;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.crafting.Recipe;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
@@ -20,10 +17,6 @@ public final class ModAdvancementsHandler {
     }
 
     public static void init(RegistrumAdvancementProvider provider) {
-        ResourceKey<Recipe<?>> counterfeitRecipeKey = ResourceKey.create(
-            Registries.RECIPE,
-            LobsterPlus.of("shrimp_paste_counterfeit")
-        );
         AdvancementHolder parentStub = Advancement.Builder.recipeAdvancement()
             .build(AnvilCraft.of("anvilcraft/root"));
         AdvancementHolder counterfeit = Advancement.Builder.advancement()
@@ -40,7 +33,7 @@ public final class ModAdvancementsHandler {
             )
             .addCriterion(
                 "craft_counterfeit_shrimp_paste",
-                RecipeCraftedTrigger.TriggerInstance.craftedItem(counterfeitRecipeKey)
+                RecipeCraftedTrigger.TriggerInstance.craftedItem(LobsterPlus.of("shrimp_paste_counterfeit"))
             )
             .build(LobsterPlus.of("counterfeit_shrimp_paste"));
         provider.accept(counterfeit);

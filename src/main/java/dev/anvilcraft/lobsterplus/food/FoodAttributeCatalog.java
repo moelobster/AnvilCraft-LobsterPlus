@@ -64,8 +64,8 @@ public final class FoodAttributeCatalog {
             builder.add(FoodAttribute.VEGETABLE, 1);
         }
 
-        // 6. 金胡萝卜、金蒲公英：蔬菜 1，奢侈 1
-        if (stack.is(Items.GOLDEN_CARROT) || stack.is(Items.GOLDEN_DANDELION)) {
+        // 6. 金胡萝卜：蔬菜 1，奢侈 1
+        if (stack.is(Items.GOLDEN_CARROT)) {
             builder.add(FoodAttribute.VEGETABLE, 1).add(FoodAttribute.LUXURY, 1);
         }
 
@@ -168,7 +168,7 @@ public final class FoodAttributeCatalog {
     public static boolean isConsumableFood(ItemStack stack) {
         return !stack.isEmpty()
             && !stack.is(ModItems.SEASONING.get())
-            && (stack.has(DataComponents.CONSUMABLE) || stack.has(DataComponents.FOOD));
+            && stack.has(DataComponents.FOOD);
     }
 
     /**
@@ -179,7 +179,6 @@ public final class FoodAttributeCatalog {
             return false;
         }
         return stack.is(ModItems.SEASONING.get())
-            || stack.has(DataComponents.CONSUMABLE)
             || stack.has(DataComponents.FOOD)
             || hasAttributes(stack);
     }

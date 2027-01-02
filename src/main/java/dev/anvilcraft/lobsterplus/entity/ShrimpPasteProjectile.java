@@ -10,10 +10,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -31,11 +30,13 @@ public class ShrimpPasteProjectile extends ThrowableItemProjectile {
     }
 
     public ShrimpPasteProjectile(Level level, LivingEntity owner, ItemStack itemStack) {
-        super(ModEntities.SHRIMP_PASTE.get(), owner, level, itemStack);
+        super(ModEntities.SHRIMP_PASTE.get(), owner, level);
+        this.setItem(itemStack);
     }
 
     public ShrimpPasteProjectile(Level level, double x, double y, double z, ItemStack itemStack) {
-        super(ModEntities.SHRIMP_PASTE.get(), x, y, z, level, itemStack);
+        super(ModEntities.SHRIMP_PASTE.get(), x, y, z, level);
+        this.setItem(itemStack);
     }
 
     @Override
@@ -48,7 +49,7 @@ public class ShrimpPasteProjectile extends ThrowableItemProjectile {
         if (stack.isEmpty()) {
             stack = new ItemStack(this.getDefaultItem());
         }
-        return new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stack));
+        return new ItemParticleOption(ParticleTypes.ITEM, stack);
     }
 
     @Override
@@ -64,13 +65,7 @@ public class ShrimpPasteProjectile extends ThrowableItemProjectile {
     @Override
     protected void onHitEntity(EntityHitResult hitResult) {
         super.onHitEntity(hitResult);
-        if (this.level() instanceof ServerLevel serverLevel) {
-            hitResult.getEntity().hurtServer(
-                serverLevel,
-                this.damageSources().thrown(this, this.getOwner()),
-                0f
-            );
-        }
+        hitResult.getEntity().hurt(this.damageSources().thrown(this, this.getOwner()), 0f);
     }
 
     @Override
@@ -91,7 +86,7 @@ public class ShrimpPasteProjectile extends ThrowableItemProjectile {
     @Override
     protected void onHit(HitResult hitResult) {
         super.onHit(hitResult);
-        if (!this.level().isClientSide()) {
+        if (!this.level().isClientSide) {
             this.level().broadcastEntityEvent(this, EntityEvent.DEATH);
             this.discard();
         }

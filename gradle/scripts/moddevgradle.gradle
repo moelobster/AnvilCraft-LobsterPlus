@@ -1,6 +1,11 @@
 neoForge {
     version = libs.versions.neoForge.get()
 
+    parchment {
+        mappingsVersion = libs.versions.parchment.get()
+        minecraftVersion = libs.versions.minecraft.get()
+    }
+
     accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
 
     var isJbr = System.getProperty('java.vm.vendor').contains('JetBrains')
@@ -24,7 +29,7 @@ neoForge {
         }
 
         data {
-            clientData()
+            data()
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 

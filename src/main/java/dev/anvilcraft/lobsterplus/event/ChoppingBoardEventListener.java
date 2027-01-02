@@ -44,8 +44,9 @@ public final class ChoppingBoardEventListener {
         if (!ChoppingBoardBlockEntity.isStrippedLog(stack)) {
             return;
         }
-        if (!level.isClientSide()) {
-            boolean waterlogged = state.getValue(BlockStateProperties.WATERLOGGED);
+        if (!level.isClientSide) {
+            boolean waterlogged = state.hasProperty(BlockStateProperties.WATERLOGGED)
+                && state.getValue(BlockStateProperties.WATERLOGGED);
             BlockState boardState = ModBlocks.CHOPPING_BOARD.getDefaultState()
                 .setValue(ChoppingBoardBlock.WATERLOGGED, waterlogged);
             if (level.setBlock(pos, boardState, Block.UPDATE_ALL)) {
@@ -59,6 +60,6 @@ public final class ChoppingBoardEventListener {
             }
         }
         event.setCanceled(true);
-        event.setCancellationResult(level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
     }
 }

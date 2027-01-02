@@ -1,9 +1,0 @@
-{
-  "model": {
-    "type": "minecraft:special",
-    "base": "anvilcraft_lobsterplus:item/seasoning_jar",
-    "model": {
-      "type": "anvilcraft_lobsterplus:seasoning_jar"
-    }
-  }
-}

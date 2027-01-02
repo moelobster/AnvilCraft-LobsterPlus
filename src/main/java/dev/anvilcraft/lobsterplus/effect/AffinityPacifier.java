@@ -1,7 +1,6 @@
 package dev.anvilcraft.lobsterplus.effect;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
@@ -40,8 +39,8 @@ public final class AffinityPacifier {
             mob.setLastHurtByMob(null);
         }
         if (mob instanceof NeutralMob neutral) {
-            EntityReference<LivingEntity> angerTarget = neutral.getPersistentAngerTarget();
-            if (angerTarget != null && angerTarget.matches(player)) {
+            UUID angerTarget = neutral.getPersistentAngerTarget();
+            if (angerTarget != null && angerTarget.equals(player.getUUID())) {
                 neutral.stopBeingAngry();
             }
         }

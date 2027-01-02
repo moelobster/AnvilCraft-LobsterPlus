@@ -13,12 +13,10 @@ import dev.dubhe.anvilcraft.api.event.AnvilEvent;
 import dev.dubhe.anvilcraft.block.entity.CrushingTableBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,9 +24,7 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -42,7 +38,9 @@ public final class FoodProcessingAnvilListener {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onAnvilLandFoodProcessing(AnvilEvent.OnLand event) {
-        ServerLevel level = event.getLevel();
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         BlockPos anvilPos = event.getPos();
         BlockPos belowPos = anvilPos.below();
         BlockPos belowTwoPos = anvilPos.below(2);
@@ -80,38 +78,31 @@ public final class FoodProcessingAnvilListener {
             return false;
         }
 
-        ResourceHandler<ItemResource> input = crushingTable.getInput();
-        for (int slot = 0; slot < input.size(); slot++) {
-            ItemResource resource = input.getResource(slot);
-            if (resource.isEmpty() || input.getAmountAsInt(slot) <= 0 || resource.is(ModItems.SEASONING.get())) {
+        IItemHandler input = crushingTable.getInput();
+        for (int slot = 0; slot < input.getSlots(); slot++) {
+            ItemStack candidate = input.getStackInSlot(slot);
+            if (candidate.isEmpty() || candidate.is(ModItems.SEASONING.get())) {
                 continue;
             }
-            ItemStack candidate = resource.toStack(1);
             FoodAttributes attributes = FoodAttributeCatalog.resolveAttributes(candidate);
             if (attributes.isEmpty()) {
                 continue;
             }
 
-            try (Transaction transaction = Transaction.openRoot()) {
-                int extracted = input.extract(slot, resource, 1, transaction);
-                if (extracted <= 0) {
-                    continue;
-                }
-                ItemStack seasoning = FoodAttributeCatalog.createSeasoning(attributes);
-                if (!jar.insertSeasoning(seasoning)) {
-                    return false;
-                }
-                transaction.commit();
+            ItemStack extracted = input.extractItem(slot, 1, false);
+            if (extracted.isEmpty()) {
+                continue;
+            }
+            ItemStack seasoning = FoodAttributeCatalog.createSeasoning(attributes);
+            if (!jar.insertSeasoning(seasoning)) {
+                input.insertItem(slot, extracted, false);
+                return false;
             }
 
-            UseRemainder remainder = candidate.get(DataComponents.USE_REMAINDER);
-            if (remainder != null) {
-                ItemStack container = remainder.convertInto().create();
-                if (!container.isEmpty()) {
-                    Block.popResource(level, crushingPos.above(), container);
-                }
+            ItemStack remainder = extracted.getCraftingRemainingItem();
+            if (!remainder.isEmpty()) {
+                Block.popResource(level, crushingPos.above(), remainder);
             }
-            crushingTable.onRecipeExecuted(10);
             jar.wobble(DecoratedPotBlockEntity.WobbleStyle.POSITIVE);
             level.playSound(
                 null,

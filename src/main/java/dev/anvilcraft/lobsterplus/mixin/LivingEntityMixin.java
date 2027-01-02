@@ -11,13 +11,28 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @NullMarked
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
-    @ModifyVariable(method = "travelInAir", at = @At("STORE"), ordinal = 1)
+    @ModifyVariable(
+        method = "travel",
+        at = @At("STORE"),
+        slice = @Slice(
+            from = @At(
+                value = "INVOKE",
+                target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"
+            ),
+            to = @At(
+                value = "INVOKE",
+                target = "Lnet/minecraft/world/entity/LivingEntity;handleRelativeFrictionAndCalculateMovement(Lnet/minecraft/world/phys/Vec3;F)Lnet/minecraft/world/phys/Vec3;"
+            )
+        ),
+        ordinal = 1
+    )
     private float lobsterplus$preserveHorizontalMomentum(float friction) {
         LivingEntity thiz = (LivingEntity) (Object) this;
         if (HorizontalMomentum.isOnMomentumBlock(thiz)) {

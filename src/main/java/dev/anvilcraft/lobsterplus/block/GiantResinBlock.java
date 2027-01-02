@@ -8,8 +8,8 @@ import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.multipart.SimpleMultiPartBlock;
 import dev.dubhe.anvilcraft.block.state.Cube3x3PartHalf;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
-import dev.dubhe.anvilcraft.item.block.HasMobBlockItem;
-import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import dev.dubhe.anvilcraft.block.item.HasMobBlockItem;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -81,7 +81,7 @@ public class GiantResinBlock extends SimpleMultiPartBlock<Cube3x3PartHalf> imple
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState state) {
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return true;
     }
 
@@ -103,7 +103,7 @@ public class GiantResinBlock extends SimpleMultiPartBlock<Cube3x3PartHalf> imple
         if (level.getBlockEntity(mainPos) instanceof GiantResinBlockEntity blockEntity) {
             blockEntity.applyComponentsFromItemStack(stack);
             blockEntity.setChanged();
-            if (!level.isClientSide()) {
+            if (!level.isClientSide) {
                 BlockState mainState = level.getBlockState(mainPos);
                 level.sendBlockUpdated(mainPos, mainState, mainState, Block.UPDATE_ALL);
             }
@@ -121,11 +121,11 @@ public class GiantResinBlock extends SimpleMultiPartBlock<Cube3x3PartHalf> imple
     }
 
     @Override
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
         if (entity instanceof Player player) {
             player.causeFallDamage(fallDistance, 0f, level.damageSources().fall());
             if (!player.isSuppressingBounce() && fallDistance > MIN_PLAYER_BOUNCE_FALL_DISTANCE) {
-                double bounceVelocity = level.isClientSide()
+                double bounceVelocity = level.isClientSide
                     ? BounceKinematics.solvePlayerFallOnVelocity(
                         fallDistance,
                         player.getGravity(),
@@ -146,11 +146,11 @@ public class GiantResinBlock extends SimpleMultiPartBlock<Cube3x3PartHalf> imple
     }
 
     @Override
-    public void updateEntityMovementAfterFallOn(BlockGetter level, Entity entity) {
+    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
         if (entity instanceof Player player && !player.isSuppressingBounce() && player.getDeltaMovement().y > 0d) {
             return;
         }
-        super.updateEntityMovementAfterFallOn(level, entity);
+        super.updateEntityAfterFallOn(level, entity);
     }
 
     public static void loot(RegistrumBlockLootTables tables, GiantResinBlock block) {
@@ -160,7 +160,7 @@ public class GiantResinBlock extends SimpleMultiPartBlock<Cube3x3PartHalf> imple
                     .setProperties(StatePropertiesPredicate.Builder.properties()
                         .hasProperty(HALF, Cube3x3PartHalf.MID_CENTER)))
                 .add(LootItem.lootTableItem(block)
-                    .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                    .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                         .include(ModComponents.SAVED_ENTITY)))
         );
         tables.add(block, builder);

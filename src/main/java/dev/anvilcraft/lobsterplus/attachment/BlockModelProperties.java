@@ -1,6 +1,6 @@
 package dev.anvilcraft.lobsterplus.attachment;
 
-import net.neoforged.neoforge.model.data.ModelProperty;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import org.jspecify.annotations.NullMarked;
 
 /**

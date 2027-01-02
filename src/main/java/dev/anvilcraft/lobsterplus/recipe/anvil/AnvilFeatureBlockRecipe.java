@@ -1,5 +1,6 @@
 package dev.anvilcraft.lobsterplus.recipe.anvil;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.anvilcraft.lib.v2.util.predicate.BlockStatePredicate;
 import dev.anvilcraft.lib.v2.util.predicate.ChanceBlockState;
@@ -10,10 +11,11 @@ import dev.dubhe.anvilcraft.recipe.anvil.util.WrapUtils;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.AbstractProcessRecipe;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Vec3i;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
@@ -25,8 +27,8 @@ import java.util.function.Consumer;
 
 @NullMarked
 public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureBlockRecipe> {
-    public static final RecipeSerializer<AnvilFeatureBlockRecipe> SERIALIZER = new RecipeSerializer<>(
-        RecordCodecBuilder.mapCodec(instance -> instance.group(
+    public static final RecipeSerializer<AnvilFeatureBlockRecipe> SERIALIZER = new RecipeSerializer<>() {
+        private static final MapCodec<AnvilFeatureBlockRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BlockStatePredicate.CODEC
                 .fieldOf("ingredient")
                 .forGetter(AnvilFeatureBlockRecipe::getFirstInputBlock),
@@ -36,8 +38,9 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
                 .forGetter(AnvilFeatureBlockRecipe::getFirstResultBlock),
             HasAnvil.CODEC
                 .forGetter(AnvilFeatureBlockRecipe::getHasAnvil)
-        ).apply(instance, AnvilFeatureBlockRecipe::new)),
-        StreamCodec.composite(
+        ).apply(instance, AnvilFeatureBlockRecipe::new));
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, AnvilFeatureBlockRecipe> STREAM_CODEC = StreamCodec.composite(
             BlockStatePredicate.STREAM_CODEC,
             AnvilFeatureBlockRecipe::getFirstInputBlock,
             ChanceBlockState.STREAM_CODEC,
@@ -45,8 +48,18 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
             HasAnvil.STREAM_CODEC,
             AnvilFeatureBlockRecipe::getHasAnvil,
             AnvilFeatureBlockRecipe::new
-        )
-    );
+        );
+
+        @Override
+        public MapCodec<AnvilFeatureBlockRecipe> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, AnvilFeatureBlockRecipe> streamCodec() {
+            return STREAM_CODEC;
+        }
+    };
 
     /**
      * 构造一个铁砧特性配方
@@ -130,7 +143,7 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
          * @return 构建器实例
          */
         public AnvilFeatureBlockRecipe.Builder input(HolderGetter<Block> blocks, TagKey<Block> input) {
-            this.input = BlockStatePredicate.builder().of(blocks, input).build();
+            this.input = BlockStatePredicate.builder().of(input).build();
             return this;
         }
 
@@ -190,7 +203,7 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
          * @return 构建器实例
          */
         public AnvilFeatureBlockRecipe.Builder anvil(HolderGetter<Block> blocks, TagKey<Block> anvil) {
-            this.hasAnvil = new HasAnvil(BlockStatePredicate.builder().of(blocks, anvil));
+            this.hasAnvil = new HasAnvil(BlockStatePredicate.builder().of(anvil));
             return this;
         }
 
@@ -219,7 +232,7 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
         }
 
         @Override
-        public void validate(Identifier id) {
+        public void validate(ResourceLocation id) {
             if (this.input == null) {
                 throw new IllegalArgumentException("Recipe input must not be null, RecipeId: " + id);
             }
@@ -234,7 +247,7 @@ public class AnvilFeatureBlockRecipe extends AbstractProcessRecipe<AnvilFeatureB
         }
 
         @Override
-        public ItemStackTemplate getResult() {
+        public Item getResult() {
             return WrapUtils.getItem(Objects.requireNonNull(this.result));
         }
     }

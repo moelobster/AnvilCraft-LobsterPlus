@@ -1,12 +1,11 @@
 package dev.anvilcraft.lobsterplus.item;
 
 import dev.anvilcraft.lobsterplus.block.GiantResinBlock;
-import dev.dubhe.anvilcraft.api.tooltip.providers.IItemTooltipProvider;
 import dev.dubhe.anvilcraft.block.state.Cube3x3PartHalf;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
-import dev.dubhe.anvilcraft.item.block.HasMobBlockItem;
-import dev.dubhe.anvilcraft.item.block.ResinBlockItem;
-import dev.dubhe.anvilcraft.item.block.SimpleMultiPartBlockItem;
+import dev.dubhe.anvilcraft.block.item.HasMobBlockItem;
+import dev.dubhe.anvilcraft.block.item.ResinBlockItem;
+import dev.dubhe.anvilcraft.block.item.SimpleMultiPartBlockItem;
 import dev.dubhe.anvilcraft.item.property.component.SavedEntity;
 import dev.dubhe.anvilcraft.util.ResentmentUtil;
 import net.minecraft.ChatFormatting;
@@ -24,7 +23,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
@@ -32,26 +30,26 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.util.function.Consumer;
+import java.util.List;
 
 /**
  * 巨型树脂块物品。
  * 支持无视生物体型大小的生物捕获，放置时同步保存的生物到主部件方块实体，潜行右键含生物方块物品可释放内部生物。
  */
 @NullMarked
-public class GiantResinBlockItem extends SimpleMultiPartBlockItem<Cube3x3PartHalf> implements IItemTooltipProvider {
+public class GiantResinBlockItem extends SimpleMultiPartBlockItem<Cube3x3PartHalf> {
     public GiantResinBlockItem(GiantResinBlock block, Item.Properties properties) {
         super(block, properties);
     }
 
     @Override
-    public void appendItemTooltip(
+    public void appendHoverText(
         ItemStack stack,
         Item.TooltipContext context,
-        TooltipDisplay tooltipDisplay,
-        Consumer<Component> tooltipAdder,
+        List<Component> tooltipComponents,
         TooltipFlag flag
     ) {
+        super.appendHoverText(stack, context, tooltipComponents, flag);
         if (!HasMobBlockItem.hasMob(stack)) {
             return;
         }
@@ -67,7 +65,7 @@ public class GiantResinBlockItem extends SimpleMultiPartBlockItem<Cube3x3PartHal
         if (entity == null) {
             return;
         }
-        tooltipAdder.accept(
+        tooltipComponents.add(
             Component.literal("- ")
                 .append(entity.getDisplayName())
                 .withStyle(ChatFormatting.DARK_GRAY)
@@ -75,7 +73,7 @@ public class GiantResinBlockItem extends SimpleMultiPartBlockItem<Cube3x3PartHal
         int resentment = savedEntity.isMonster() && entity instanceof LivingEntity living
             ? ResentmentUtil.getResentment(living)
             : 0;
-        tooltipAdder.accept(
+        tooltipComponents.add(
             Component.translatable("tooltip.anvilcraft.item.resin_block.resentment", resentment)
                 .withStyle(ChatFormatting.DARK_RED)
         );
@@ -88,7 +86,7 @@ public class GiantResinBlockItem extends SimpleMultiPartBlockItem<Cube3x3PartHal
         if (player != null && player.isShiftKeyDown() && HasMobBlockItem.hasMob(stack)) {
             Level level = context.getLevel();
             BlockPos spawnPos = context.getClickedPos().relative(context.getClickedFace());
-            if (!level.isClientSide()) {
+            if (!level.isClientSide) {
                 ItemStack emptyStack = ResinBlockItem.spawnMobFromItem(level, spawnPos, stack.copyWithCount(1));
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);

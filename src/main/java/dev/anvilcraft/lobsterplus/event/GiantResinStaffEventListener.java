@@ -6,7 +6,8 @@ import dev.anvilcraft.lobsterplus.init.ModDataAttachments;
 import dev.anvilcraft.lobsterplus.init.ModItems;
 import dev.anvilcraft.lobsterplus.item.GiantResinBlockItem;
 import dev.anvilcraft.lobsterplus.item.GiantResinStaffItem;
-import dev.dubhe.anvilcraft.item.block.HasMobBlockItem;
+import dev.anvilcraft.lobsterplus.mixin.ServerGamePacketListenerImplAccessor;
+import dev.dubhe.anvilcraft.block.item.HasMobBlockItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -18,6 +19,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -87,7 +89,7 @@ public class GiantResinStaffEventListener {
 
         event.setOutput(output);
         event.setMaterialCost(materialCost);
-        event.setXpCost(totalXpCost);
+        event.setCost(totalXpCost);
     }
 
     @SubscribeEvent
@@ -130,7 +132,7 @@ public class GiantResinStaffEventListener {
             return;
         }
         Level level = event.getLevel();
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             GiantResinBlockItem.playResinPlaceSound(
                 level,
                 player,
@@ -140,7 +142,11 @@ public class GiantResinStaffEventListener {
         } else {
             ItemStack resinStack = dev.dubhe.anvilcraft.init.block.ModBlocks.RESIN_BLOCK.asStack();
             HasMobBlockItem.saveMobInItem(level, mob, player, resinStack);
-            stack.hurtAndBreak(GiantResinStaffItem.CAPTURE_DURABILITY_COST, player, event.getHand());
+            stack.hurtAndBreak(
+                GiantResinStaffItem.CAPTURE_DURABILITY_COST,
+                player,
+                LivingEntity.getSlotForHand(event.getHand())
+            );
         }
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
@@ -187,7 +193,7 @@ public class GiantResinStaffEventListener {
         player.setDeltaMovement(0d, -GiantResinStaffItem.DESCENT_SPEED_PER_TICK, 0d);
         player.resetFallDistance();
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.connection.resetFlyingTicks();
+            ((ServerGamePacketListenerImplAccessor) serverPlayer.connection).lobsterplus$setAboveGroundTickCount(0);
         }
 
         if (player.onGround() || player.verticalCollisionBelow) {

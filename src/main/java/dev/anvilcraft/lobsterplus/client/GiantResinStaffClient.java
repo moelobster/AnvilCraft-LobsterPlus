@@ -6,23 +6,20 @@ import dev.anvilcraft.lobsterplus.attachment.ResinHangState;
 import dev.anvilcraft.lobsterplus.init.ModDataAttachments;
 import dev.anvilcraft.lobsterplus.init.ModItems;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -31,19 +28,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
-import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
-import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 巨型树脂杖客户端悬挂渲染。
@@ -51,17 +40,11 @@ import java.util.List;
  */
 @NullMarked
 public final class GiantResinStaffClient {
-    public static final ContextKey<HumanoidArm> HANGING_ARM_KEY =
-        new ContextKey<>(LobsterPlus.of("giant_resin_staff_hanging_arm"));
-    private static final ContextKey<List<HangingStaffRenderData>> HANGING_STAFFS_KEY =
-        new ContextKey<>(LobsterPlus.of("giant_resin_staff_hanging_list"));
+    private static final ModelResourceLocation HANDLE_MODEL_LOC =
+        ModelResourceLocation.standalone(LobsterPlus.of("item/giant_resin_staff_handle"));
+    private static final ModelResourceLocation RESIN_MODEL_LOC =
+        ModelResourceLocation.standalone(LobsterPlus.of("item/giant_resin_staff_resin"));
 
-    private static final StandaloneModelKey<QuadCollection> HANDLE_MODEL_KEY =
-        new StandaloneModelKey<>(() -> LobsterPlus.of("item/giant_resin_staff_handle").toString());
-    private static final StandaloneModelKey<QuadCollection> RESIN_MODEL_KEY =
-        new StandaloneModelKey<>(() -> LobsterPlus.of("item/giant_resin_staff_resin").toString());
-
-    private static final int[] EMPTY_TINTS = new int[0];
     private static final float HANGING_STAFF_SCALE = 0.36f;
     private static final double HANDLE_CRADLE_TOP_OFFSET = (13d / 16d) * HANGING_STAFF_SCALE;
     private static final double RESIN_BOTTOM_ABOVE_HEAD = 0.42;
@@ -70,7 +53,13 @@ public final class GiantResinStaffClient {
     private GiantResinStaffClient() {
     }
 
-    public record HangingStaffRenderData(BlockPos anchorPos, double stretch, int lightCoords, boolean hasFoil) {
+    public static @Nullable HumanoidArm getHangingArm(Player player) {
+        ResinHangState hangState = player.getData(ModDataAttachments.RESIN_HANG_STATE);
+        if (!hangState.active() || !player.getItemInHand(hangState.hand()).is(ModItems.GIANT_RESIN_STAFF)) {
+            return null;
+        }
+        HumanoidArm mainArm = player.getMainArm();
+        return hangState.hand() == InteractionHand.MAIN_HAND ? mainArm : mainArm.getOpposite();
     }
 
     @EventBusSubscriber(modid = LobsterPlus.MOD_ID, value = Dist.CLIENT)
@@ -79,35 +68,9 @@ public final class GiantResinStaffClient {
         }
 
         @SubscribeEvent
-        public static void onRegisterStandaloneModels(ModelEvent.RegisterStandalone event) {
-            event.register(
-                HANDLE_MODEL_KEY,
-                SimpleUnbakedStandaloneModel.quadCollection(LobsterPlus.of("item/giant_resin_staff_handle"))
-            );
-            event.register(
-                RESIN_MODEL_KEY,
-                SimpleUnbakedStandaloneModel.quadCollection(LobsterPlus.of("item/giant_resin_staff_resin"))
-            );
-        }
-
-        @SubscribeEvent
-        public static void onRegisterRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
-            event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
-                @Override
-                public <T extends Avatar & ClientAvatarEntity> void accept(T entity, AvatarRenderState renderState) {
-                    if (!(entity instanceof Player player)) {
-                        return;
-                    }
-                    ResinHangState hangState = player.getData(ModDataAttachments.RESIN_HANG_STATE);
-                    if (hangState.active() && player.getItemInHand(hangState.hand()).is(ModItems.GIANT_RESIN_STAFF)) {
-                        HumanoidArm mainArm = player.getMainArm();
-                        HumanoidArm arm = hangState.hand() == InteractionHand.MAIN_HAND
-                            ? mainArm
-                            : mainArm.getOpposite();
-                        renderState.setRenderData(HANGING_ARM_KEY, arm);
-                    }
-                }
-            });
+        public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
+            event.register(HANDLE_MODEL_LOC);
+            event.register(RESIN_MODEL_LOC);
         }
     }
 
@@ -131,10 +94,28 @@ public final class GiantResinStaffClient {
         }
 
         @SubscribeEvent
-        public static void onExtractLevelRenderState(ExtractLevelRenderStateEvent event) {
-            ClientLevel level = event.getLevel();
-            float partialTick = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-            List<HangingStaffRenderData> renderList = null;
+        public static void onRenderLevelStage(RenderLevelStageEvent event) {
+            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+                return;
+            }
+            Minecraft mc = Minecraft.getInstance();
+            ClientLevel level = mc.level;
+            if (level == null) {
+                return;
+            }
+            ModelManager modelManager = mc.getModelManager();
+            BakedModel handleModel = modelManager.getModel(HANDLE_MODEL_LOC);
+            BakedModel resinModel = modelManager.getModel(RESIN_MODEL_LOC);
+            if (handleModel == modelManager.getMissingModel() || resinModel == modelManager.getMissingModel()) {
+                return;
+            }
+
+            float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+            Vec3 cameraPos = event.getCamera().getPosition();
+            PoseStack poseStack = event.getPoseStack();
+            MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
+            ItemRenderer itemRenderer = mc.getItemRenderer();
+            boolean renderedAny = false;
 
             for (AbstractClientPlayer player : level.players()) {
                 ResinHangState hangState = player.getData(ModDataAttachments.RESIN_HANG_STATE);
@@ -150,58 +131,29 @@ public final class GiantResinStaffClient {
                 double resinBottomWorldY = playerTopY + RESIN_BOTTOM_ABOVE_HEAD;
                 double stretch = Math.max(MIN_RESIN_STRETCH, anchorPos.getY() - resinBottomWorldY);
                 BlockPos samplePos = BlockPos.containing(anchorPos.getX() + 0.5, resinBottomWorldY, anchorPos.getZ() + 0.5);
-                int light = LightCoordsUtil.max(
-                    LevelRenderer.getLightCoords(level, anchorPos.below()),
-                    LevelRenderer.getLightCoords(level, samplePos)
-                );
-                if (renderList == null) {
-                    renderList = new ArrayList<>();
-                }
-                renderList.add(new HangingStaffRenderData(anchorPos, stretch, light, heldStack.hasFoil()));
-            }
+                int lightAnchor = LevelRenderer.getLightColor(level, anchorPos.below());
+                int lightSample = LevelRenderer.getLightColor(level, samplePos);
+                int blockLight = Math.max(lightAnchor & 0xFFFF, lightSample & 0xFFFF);
+                int skyLight = Math.max((lightAnchor >>> 16) & 0xFFFF, (lightSample >>> 16) & 0xFFFF);
+                int light = (skyLight << 16) | blockLight;
 
-            if (renderList != null) {
-                event.getRenderState().setRenderData(HANGING_STAFFS_KEY, renderList);
-            }
-        }
-
-        @SubscribeEvent
-        public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
-            List<HangingStaffRenderData> renderList = event.getLevelRenderState().getRenderData(HANGING_STAFFS_KEY);
-            if (renderList == null || renderList.isEmpty()) {
-                return;
-            }
-            ModelManager modelManager = Minecraft.getInstance().getModelManager();
-            @Nullable QuadCollection handleCollection = modelManager.getStandaloneModel(HANDLE_MODEL_KEY);
-            @Nullable QuadCollection resinCollection = modelManager.getStandaloneModel(RESIN_MODEL_KEY);
-            if (handleCollection == null || resinCollection == null) {
-                return;
-            }
-            Vec3 cameraPos = event.getLevelRenderState().cameraRenderState.pos;
-            PoseStack poseStack = event.getPoseStack();
-            SubmitNodeCollector collector = event.getSubmitNodeCollector();
-
-            for (HangingStaffRenderData data : renderList) {
-                ItemStackRenderState.FoilType foilType = data.hasFoil()
-                    ? ItemStackRenderState.FoilType.STANDARD
-                    : ItemStackRenderState.FoilType.NONE;
-                double centerX = data.anchorPos().getX() + 0.5 - cameraPos.x;
-                double resinBottomY = data.anchorPos().getY() - data.stretch() - cameraPos.y;
-                double centerZ = data.anchorPos().getZ() + 0.5 - cameraPos.z;
+                double centerX = anchorPos.getX() + 0.5 - cameraPos.x;
+                double resinBottomY = anchorPos.getY() - stretch - cameraPos.y;
+                double centerZ = anchorPos.getZ() + 0.5 - cameraPos.z;
 
                 poseStack.pushPose();
                 poseStack.translate(centerX, resinBottomY, centerZ);
-                poseStack.scale(HANGING_STAFF_SCALE, (float) data.stretch(), HANGING_STAFF_SCALE);
+                poseStack.scale(HANGING_STAFF_SCALE, (float) stretch, HANGING_STAFF_SCALE);
                 poseStack.translate(-0.5, 0d, -0.5);
-                collector.submitItem(
-                    poseStack,
+                itemRenderer.render(
+                    heldStack,
                     ItemDisplayContext.NONE,
-                    data.lightCoords(),
+                    false,
+                    poseStack,
+                    bufferSource,
+                    light,
                     OverlayTexture.NO_OVERLAY,
-                    0,
-                    EMPTY_TINTS,
-                    resinCollection.getAll(),
-                    foilType
+                    resinModel
                 );
                 poseStack.popPose();
 
@@ -209,17 +161,23 @@ public final class GiantResinStaffClient {
                 poseStack.translate(centerX, resinBottomY - HANDLE_CRADLE_TOP_OFFSET, centerZ);
                 poseStack.scale(HANGING_STAFF_SCALE, HANGING_STAFF_SCALE, HANGING_STAFF_SCALE);
                 poseStack.translate(-0.5, 0d, -0.5);
-                collector.submitItem(
-                    poseStack,
+                itemRenderer.render(
+                    heldStack,
                     ItemDisplayContext.NONE,
-                    data.lightCoords(),
+                    false,
+                    poseStack,
+                    bufferSource,
+                    light,
                     OverlayTexture.NO_OVERLAY,
-                    0,
-                    EMPTY_TINTS,
-                    handleCollection.getAll(),
-                    foilType
+                    handleModel
                 );
                 poseStack.popPose();
+                renderedAny = true;
+            }
+
+            if (renderedAny) {
+                bufferSource.endBatch(RenderType.cutout());
+                bufferSource.endBatch(RenderType.translucent());
             }
         }
     }

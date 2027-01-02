@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.anvilcraft.lobsterplus.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "DaylightDetectorBlockEntityMixin",
     "DaylightDetectorBlockMixin",
@@ -11,6 +11,7 @@
     "LevelChunkMixin",
     "LivingEntityMixin",
     "RepeaterBlockMixin",
+    "ServerGamePacketListenerImplAccessor",
     "TemptGoalMixin",
     "TemptingSensorMixin"
   ],

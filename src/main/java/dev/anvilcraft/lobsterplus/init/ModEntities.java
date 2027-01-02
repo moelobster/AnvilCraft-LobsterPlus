@@ -15,8 +15,7 @@ public class ModEntities {
         .properties(builder -> builder
             .sized(0.25f, 0.25f)
             .clientTrackingRange(4)
-            .updateInterval(10)
-            .noLootTable())
+            .updateInterval(10))
         .renderer(() -> ThrownItemRenderer::new)
         .lang("Thrown Shrimp Paste")
         .register();

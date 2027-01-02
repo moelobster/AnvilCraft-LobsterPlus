@@ -13,7 +13,7 @@ import dev.anvilcraft.lobsterplus.init.ModItems;
 import dev.anvilcraft.lobsterplus.init.ModMobEffects;
 import dev.anvilcraft.lobsterplus.init.recipe.ModRecipeSerializers;
 import dev.anvilcraft.lobsterplus.init.recipe.ModRecipeTypes;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -49,7 +49,7 @@ public class LobsterPlus {
         event.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(ModItems.SHRIMP_PASTE.get()));
     }
 
-    public static Identifier of(String path) {
-        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    public static ResourceLocation of(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 }

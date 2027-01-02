@@ -1,35 +1,36 @@
 package dev.anvilcraft.lobsterplus.client;
 
-import com.mojang.math.Quadrant;
+import com.mojang.math.Transformation;
 import dev.anvilcraft.lobsterplus.LobsterPlus;
 import dev.anvilcraft.lobsterplus.attachment.BlockModelProperties;
 import dev.anvilcraft.lobsterplus.attachment.InductionLightExtensionMode;
-import dev.dubhe.anvilcraft.block.power.consumer.InductionLightBlock;
+import dev.dubhe.anvilcraft.block.InductionLightBlock;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
-import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelLoader;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.neoforged.neoforge.client.model.IQuadTransformer;
+import net.neoforged.neoforge.client.model.QuadTransformers;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -42,63 +43,59 @@ import java.util.Map;
 @NullMarked
 @EventBusSubscriber(modid = LobsterPlus.MOD_ID, value = Dist.CLIENT)
 public final class LobsterPlusBlockModels {
-    private static final StandaloneModelKey<BlockStateModel> DAYLIGHT_DETECTOR_OVERLAY_KEY =
-        new StandaloneModelKey<>(() -> LobsterPlus.of("block/daylight_detector_shrimp_paste_overlay").toString());
+    private static final ModelResourceLocation DAYLIGHT_DETECTOR_OVERLAY_LOC =
+        ModelResourceLocation.standalone(LobsterPlus.of("block/daylight_detector_shrimp_paste_overlay"));
 
-    private static final Map<InductionLightExtensionMode, ModeModelKeys> INDUCTION_LIGHT_KEYS =
-        createInductionLightKeys();
+    private static final Map<InductionLightExtensionMode, ModeModelIds> INDUCTION_LIGHT_IDS =
+        createInductionLightIds();
 
     private LobsterPlusBlockModels() {
     }
 
-    private static Map<InductionLightExtensionMode, ModeModelKeys> createInductionLightKeys() {
-        Map<InductionLightExtensionMode, ModeModelKeys> map = new EnumMap<>(InductionLightExtensionMode.class);
+    private static Map<InductionLightExtensionMode, ModeModelIds> createInductionLightIds() {
+        Map<InductionLightExtensionMode, ModeModelIds> map = new EnumMap<>(InductionLightExtensionMode.class);
         map.put(
             InductionLightExtensionMode.ANIMAL_BREEDING,
-            ModeModelKeys.create("block/induction_light_white")
+            ModeModelIds.create("block/induction_light_white")
         );
         map.put(
             InductionLightExtensionMode.ANIMAL_MATURING,
-            ModeModelKeys.create("block/induction_light_beige")
+            ModeModelIds.create("block/induction_light_beige")
         );
         map.put(
             InductionLightExtensionMode.FIRE_EXTINGUISHING,
-            ModeModelKeys.create("block/induction_light_dark_blue")
+            ModeModelIds.create("block/induction_light_dark_blue")
         );
         return map;
     }
 
-    private static ModelState rotationForAxis(Direction.Axis axis) {
+    private static BlockModelRotation rotationForAxis(Direction.Axis axis) {
         return switch (axis) {
-            case Y -> BlockModelRotation.IDENTITY;
-            case Z -> BlockModelRotation.get(Quadrant.fromXYZAngles(Quadrant.R270, Quadrant.R0, Quadrant.R0));
-            case X -> BlockModelRotation.get(Quadrant.fromXYZAngles(Quadrant.R270, Quadrant.R90, Quadrant.R0));
+            case Y -> BlockModelRotation.X0_Y0;
+            case Z -> BlockModelRotation.X270_Y0;
+            case X -> BlockModelRotation.X270_Y90;
         };
     }
 
     @SubscribeEvent
-    public static void onRegisterStandaloneModels(ModelEvent.RegisterStandalone event) {
-        event.register(
-            DAYLIGHT_DETECTOR_OVERLAY_KEY,
-            SimpleUnbakedStandaloneModel.blockStateModel(
-                LobsterPlus.of("block/daylight_detector_shrimp_paste_overlay")
-            )
-        );
-        for (ModeModelKeys keys : INDUCTION_LIGHT_KEYS.values()) {
-            keys.registerAll(event);
+    public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
+        event.register(DAYLIGHT_DETECTOR_OVERLAY_LOC);
+        for (ModeModelIds ids : INDUCTION_LIGHT_IDS.values()) {
+            event.register(ModelResourceLocation.standalone(ids.litModelId()));
+            event.register(ModelResourceLocation.standalone(ids.offModelId()));
         }
     }
 
     @SubscribeEvent
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        Map<BlockState, BlockStateModel> blockModels = event.getBakingResult().blockStateModels();
-        StandaloneModelLoader.BakedModels standaloneModels = event.getBakingResult().standaloneModels();
+        Map<ModelResourceLocation, BakedModel> models = event.getModels();
 
-        @Nullable BlockStateModel overlayModel = standaloneModels.get(DAYLIGHT_DETECTOR_OVERLAY_KEY);
+        @Nullable BakedModel overlayModel = models.get(DAYLIGHT_DETECTOR_OVERLAY_LOC);
         if (overlayModel != null) {
             for (BlockState state : Blocks.DAYLIGHT_DETECTOR.getStateDefinition().getPossibleStates()) {
-                blockModels.computeIfPresent(
-                    state,
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
+                models.computeIfPresent(
+                    loc,
                     (ignored, baseModel) -> new DaylightDetectorOverlayModel(baseModel, overlayModel)
                 );
             }
@@ -106,67 +103,35 @@ public final class LobsterPlusBlockModels {
 
         Map<InductionLightExtensionMode, BakedModeModels> bakedModeMap =
             new EnumMap<>(InductionLightExtensionMode.class);
-        for (Map.Entry<InductionLightExtensionMode, ModeModelKeys> entry : INDUCTION_LIGHT_KEYS.entrySet()) {
-            bakedModeMap.put(entry.getKey(), entry.getValue().resolve(standaloneModels));
+        for (Map.Entry<InductionLightExtensionMode, ModeModelIds> entry : INDUCTION_LIGHT_IDS.entrySet()) {
+            bakedModeMap.put(entry.getKey(), entry.getValue().resolve(models));
         }
         for (BlockState state : ModBlocks.INDUCTION_LIGHT.get().getStateDefinition().getPossibleStates()) {
-            blockModels.computeIfPresent(
-                state,
+            ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
+            models.computeIfPresent(
+                loc,
                 (ignored, baseModel) -> new InductionLightOverrideModel(baseModel, bakedModeMap)
             );
         }
     }
 
-    private record ModeModelKeys(
-        Identifier litModelId,
-        Identifier offModelId,
-        Map<Direction.Axis, StandaloneModelKey<BlockStateModel>> litKeys,
-        Map<Direction.Axis, StandaloneModelKey<BlockStateModel>> offKeys
-    ) {
-        private static ModeModelKeys create(String basePath) {
-            Identifier litId = LobsterPlus.of(basePath);
-            Identifier offId = LobsterPlus.of(basePath + "_off");
-            Map<Direction.Axis, StandaloneModelKey<BlockStateModel>> lit = new EnumMap<>(Direction.Axis.class);
-            Map<Direction.Axis, StandaloneModelKey<BlockStateModel>> off = new EnumMap<>(Direction.Axis.class);
-            for (Direction.Axis axis : Direction.Axis.values()) {
-                String axisSuffix = "_" + axis.getName();
-                lit.put(axis, new StandaloneModelKey<>(() -> litId + axisSuffix));
-                off.put(axis, new StandaloneModelKey<>(() -> offId + axisSuffix));
-            }
-            return new ModeModelKeys(litId, offId, lit, off);
+    private record ModeModelIds(ResourceLocation litModelId, ResourceLocation offModelId) {
+        private static ModeModelIds create(String basePath) {
+            return new ModeModelIds(LobsterPlus.of(basePath), LobsterPlus.of(basePath + "_off"));
         }
 
-        private void registerAll(ModelEvent.RegisterStandalone event) {
+        private BakedModeModels resolve(Map<ModelResourceLocation, BakedModel> models) {
+            Map<Direction.Axis, BakedModel> lit = new EnumMap<>(Direction.Axis.class);
+            Map<Direction.Axis, BakedModel> off = new EnumMap<>(Direction.Axis.class);
+            @Nullable BakedModel litBase = models.get(ModelResourceLocation.standalone(this.litModelId));
+            @Nullable BakedModel offBase = models.get(ModelResourceLocation.standalone(this.offModelId));
             for (Direction.Axis axis : Direction.Axis.values()) {
-                ModelState rotation = rotationForAxis(axis);
-                StandaloneModelKey<BlockStateModel> litKey = this.litKeys.get(axis);
-                StandaloneModelKey<BlockStateModel> offKey = this.offKeys.get(axis);
-                if (litKey != null) {
-                    event.register(litKey, SimpleUnbakedStandaloneModel.blockStateModel(this.litModelId, rotation));
+                BlockModelRotation rot = rotationForAxis(axis);
+                if (litBase != null) {
+                    lit.put(axis, axis == Direction.Axis.Y ? litBase : new RotatedBakedModel(litBase, rot));
                 }
-                if (offKey != null) {
-                    event.register(offKey, SimpleUnbakedStandaloneModel.blockStateModel(this.offModelId, rotation));
-                }
-            }
-        }
-
-        private BakedModeModels resolve(StandaloneModelLoader.BakedModels standaloneModels) {
-            Map<Direction.Axis, BlockStateModel> lit = new EnumMap<>(Direction.Axis.class);
-            Map<Direction.Axis, BlockStateModel> off = new EnumMap<>(Direction.Axis.class);
-            for (Direction.Axis axis : Direction.Axis.values()) {
-                StandaloneModelKey<BlockStateModel> litKey = this.litKeys.get(axis);
-                if (litKey != null) {
-                    @Nullable BlockStateModel model = standaloneModels.get(litKey);
-                    if (model != null) {
-                        lit.put(axis, model);
-                    }
-                }
-                StandaloneModelKey<BlockStateModel> offKey = this.offKeys.get(axis);
-                if (offKey != null) {
-                    @Nullable BlockStateModel model = standaloneModels.get(offKey);
-                    if (model != null) {
-                        off.put(axis, model);
-                    }
+                if (offBase != null) {
+                    off.put(axis, axis == Direction.Axis.Y ? offBase : new RotatedBakedModel(offBase, rot));
                 }
             }
             return new BakedModeModels(lit, off);
@@ -174,102 +139,145 @@ public final class LobsterPlusBlockModels {
     }
 
     private record BakedModeModels(
-        Map<Direction.Axis, BlockStateModel> lit,
-        Map<Direction.Axis, BlockStateModel> off
+        Map<Direction.Axis, BakedModel> lit,
+        Map<Direction.Axis, BakedModel> off
     ) {
-        private @Nullable BlockStateModel get(boolean powered, Direction.Axis axis) {
+        private @Nullable BakedModel get(boolean powered, Direction.Axis axis) {
             return (powered ? this.off : this.lit).get(axis);
         }
     }
 
-    private static final class DaylightDetectorOverlayModel extends DelegateBlockStateModel {
-        private final BlockStateModel overlay;
+    private static final class RotatedBakedModel extends BakedModelWrapper<BakedModel> {
+        private final IQuadTransformer transformer;
+        private final Transformation inverse;
 
-        private DaylightDetectorOverlayModel(BlockStateModel delegate, BlockStateModel overlay) {
-            super(delegate);
-            this.overlay = overlay;
-        }
-
-        private static boolean isSmeared(BlockAndTintGetter level, BlockPos pos) {
-            return Boolean.TRUE.equals(level.getModelData(pos).get(BlockModelProperties.DAYLIGHT_DETECTOR_SMEARED));
+        private RotatedBakedModel(BakedModel base, BlockModelRotation rotation) {
+            super(base);
+            Transformation centered = rotation.getRotation().blockCenterToCorner();
+            this.transformer = QuadTransformers.applying(centered);
+            this.inverse = rotation.getRotation().inverse();
         }
 
         @Override
-        public void collectParts(
-            BlockAndTintGetter level,
-            BlockPos pos,
-            BlockState state,
-            RandomSource random,
-            List<BlockStateModelPart> parts
+        public List<BakedQuad> getQuads(
+            @Nullable BlockState state,
+            @Nullable Direction side,
+            RandomSource rand,
+            ModelData extraData,
+            @Nullable RenderType renderType
         ) {
-            super.collectParts(level, pos, state, random, parts);
-            if (isSmeared(level, pos)) {
-                this.overlay.collectParts(level, pos, state, random, parts);
+            @Nullable Direction originalSide = side == null ? null : this.inverse.rotateTransform(side);
+            List<BakedQuad> baseQuads = super.getQuads(state, originalSide, rand, extraData, renderType);
+            if (baseQuads.isEmpty()) {
+                return baseQuads;
             }
-        }
-
-        @Override
-        @BakedQuad.MaterialFlags
-        public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state) {
-            int baseFlags = super.materialFlags(level, pos, state);
-            if (isSmeared(level, pos)) {
-                return baseFlags | this.overlay.materialFlags(level, pos, state);
-            }
-            return baseFlags;
+            return this.transformer.process(baseQuads);
         }
     }
 
-    private static final class InductionLightOverrideModel extends DelegateBlockStateModel {
+    private static final class DaylightDetectorOverlayModel extends BakedModelWrapper<BakedModel> {
+        private final BakedModel overlay;
+
+        private DaylightDetectorOverlayModel(BakedModel originalModel, BakedModel overlay) {
+            super(originalModel);
+            this.overlay = overlay;
+        }
+
+        private static boolean isSmeared(ModelData data) {
+            return Boolean.TRUE.equals(data.get(BlockModelProperties.DAYLIGHT_DETECTOR_SMEARED));
+        }
+
+        @Override
+        public List<BakedQuad> getQuads(
+            @Nullable BlockState state,
+            @Nullable Direction side,
+            RandomSource rand,
+            ModelData extraData,
+            @Nullable RenderType renderType
+        ) {
+            List<BakedQuad> base = super.getQuads(state, side, rand, extraData, renderType);
+            if (!isSmeared(extraData)) {
+                return base;
+            }
+            List<BakedQuad> overlayQuads = this.overlay.getQuads(state, side, rand, ModelData.EMPTY, renderType);
+            if (overlayQuads.isEmpty()) {
+                return base;
+            }
+            List<BakedQuad> merged = new ArrayList<>(base.size() + overlayQuads.size());
+            merged.addAll(base);
+            merged.addAll(overlayQuads);
+            return merged;
+        }
+
+        @Override
+        public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
+            ChunkRenderTypeSet base = super.getRenderTypes(state, rand, data);
+            if (!isSmeared(data)) {
+                return base;
+            }
+            return ChunkRenderTypeSet.union(base, this.overlay.getRenderTypes(state, rand, ModelData.EMPTY));
+        }
+    }
+
+    private static final class InductionLightOverrideModel extends BakedModelWrapper<BakedModel> {
         private final Map<InductionLightExtensionMode, BakedModeModels> modeModels;
 
         private InductionLightOverrideModel(
-            BlockStateModel delegate,
+            BakedModel originalModel,
             Map<InductionLightExtensionMode, BakedModeModels> modeModels
         ) {
-            super(delegate);
+            super(originalModel);
             this.modeModels = modeModels;
         }
 
-        private BlockStateModel resolveModel(BlockAndTintGetter level, BlockPos pos, BlockState state) {
-            if (state.getValue(InductionLightBlock.OVERLOAD)) {
-                return this.delegate;
+        private BakedModel resolveModel(@Nullable BlockState state, ModelData data) {
+            if (state == null || state.getValue(InductionLightBlock.OVERLOAD)) {
+                return this.originalModel;
             }
-            @Nullable InductionLightExtensionMode mode =
-                level.getModelData(pos).get(BlockModelProperties.INDUCTION_LIGHT_MODE);
+            @Nullable InductionLightExtensionMode mode = data.get(BlockModelProperties.INDUCTION_LIGHT_MODE);
             if (mode == null || mode == InductionLightExtensionMode.NONE) {
-                return this.delegate;
+                return this.originalModel;
             }
             @Nullable BakedModeModels variants = this.modeModels.get(mode);
             if (variants == null) {
-                return this.delegate;
+                return this.originalModel;
             }
-            @Nullable BlockStateModel replacement = variants.get(
+            @Nullable BakedModel replacement = variants.get(
                 state.getValue(InductionLightBlock.POWERED),
                 state.getValue(InductionLightBlock.AXIS)
             );
-            return replacement != null ? replacement : this.delegate;
+            return replacement != null ? replacement : this.originalModel;
         }
 
         @Override
-        public void collectParts(
-            BlockAndTintGetter level,
-            BlockPos pos,
-            BlockState state,
-            RandomSource random,
-            List<BlockStateModelPart> parts
+        public List<BakedQuad> getQuads(
+            @Nullable BlockState state,
+            @Nullable Direction side,
+            RandomSource rand,
+            ModelData extraData,
+            @Nullable RenderType renderType
         ) {
-            this.resolveModel(level, pos, state).collectParts(level, pos, state, random, parts);
+            return this.resolveModel(state, extraData).getQuads(state, side, rand, extraData, renderType);
         }
 
         @Override
-        public Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state) {
-            return this.resolveModel(level, pos, state).particleMaterial(level, pos, state);
+        public TextureAtlasSprite getParticleIcon(ModelData data) {
+            @Nullable InductionLightExtensionMode mode = data.get(BlockModelProperties.INDUCTION_LIGHT_MODE);
+            if (mode != null && mode != InductionLightExtensionMode.NONE) {
+                @Nullable BakedModeModels variants = this.modeModels.get(mode);
+                if (variants != null) {
+                    @Nullable BakedModel replacement = variants.get(false, Direction.Axis.Y);
+                    if (replacement != null) {
+                        return replacement.getParticleIcon(data);
+                    }
+                }
+            }
+            return super.getParticleIcon(data);
         }
 
         @Override
-        @BakedQuad.MaterialFlags
-        public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state) {
-            return this.resolveModel(level, pos, state).materialFlags(level, pos, state);
+        public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
+            return this.resolveModel(state, data).getRenderTypes(state, rand, data);
         }
     }
 }

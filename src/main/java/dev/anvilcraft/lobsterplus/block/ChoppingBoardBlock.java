@@ -10,13 +10,13 @@ import dev.anvilcraft.lobsterplus.init.ModComponents;
 import dev.anvilcraft.lobsterplus.item.SeasoningJarBlockItem;
 import dev.anvilcraft.lobsterplus.item.component.SeasoningJarContents;
 import dev.dubhe.anvilcraft.block.ProcessingTableBlock;
-import dev.dubhe.anvilcraft.item.tool.AnvilHammerItem;
+import dev.dubhe.anvilcraft.item.AnvilHammerItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -30,6 +30,7 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -48,7 +49,7 @@ public class ChoppingBoardBlock extends ProcessingTableBlock {
     }
 
     @Override
-    protected InteractionResult useItemOn(
+    protected ItemInteractionResult useItemOn(
         ItemStack stack,
         BlockState state,
         Level level,
@@ -61,8 +62,8 @@ public class ChoppingBoardBlock extends ProcessingTableBlock {
             if (level.getBlockEntity(pos) instanceof ChoppingBoardBlockEntity board) {
                 SeasoningJarContents contents = SeasoningJarBlockItem.getContents(stack);
                 if (!contents.isEmpty() && board.hasTargetItem()) {
-                    if (level.isClientSide()) {
-                        return InteractionResult.SUCCESS;
+                    if (level.isClientSide) {
+                        return ItemInteractionResult.SUCCESS;
                     }
                     ItemStack firstSeasoning = contents.peekFirst();
                     FoodAttributes seasoningAttributes = FoodAttributeCatalog.resolveAttributes(firstSeasoning);
@@ -77,16 +78,16 @@ public class ChoppingBoardBlock extends ProcessingTableBlock {
                             0.8f,
                             0.9f + level.getRandom().nextFloat() * 0.2f
                         );
-                        return InteractionResult.SUCCESS_SERVER;
+                        return ItemInteractionResult.CONSUME;
                     }
                 }
             }
-            return InteractionResult.CONSUME;
+            return ItemInteractionResult.CONSUME;
         }
 
         if (hitResult.getDirection() != Direction.UP) {
             if (stack.getItem() instanceof AnvilHammerItem) {
-                if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ChoppingBoardBlockEntity board) {
+                if (!level.isClientSide && level.getBlockEntity(pos) instanceof ChoppingBoardBlockEntity board) {
                     ItemStack wood = board.copyWood();
                     BlockState stampingState = dev.dubhe.anvilcraft.init.block.ModBlocks.STAMPING_PLATFORM
                         .getDefaultState()
@@ -95,9 +96,9 @@ public class ChoppingBoardBlock extends ProcessingTableBlock {
                         player.getInventory().placeItemBackInInventory(wood);
                     }
                 }
-                return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
@@ -105,10 +106,10 @@ public class ChoppingBoardBlock extends ProcessingTableBlock {
 
     @Override
     public ItemStack getCloneItemStack(
+        BlockState state,
+        HitResult target,
         LevelReader level,
         BlockPos pos,
-        BlockState state,
-        boolean includeData,
         Player player
     ) {
         ItemStack stack = new ItemStack(this);
@@ -122,7 +123,7 @@ public class ChoppingBoardBlock extends ProcessingTableBlock {
         LootTable.Builder builder = LootTable.lootTable().withPool(
             LootPool.lootPool()
                 .add(LootItem.lootTableItem(block)
-                    .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                    .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                         .include(ModComponents.CUTTING_BOARD_WOOD.get())))
         );
         tables.add(block, builder);

@@ -4,28 +4,21 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.anvilcraft.lobsterplus.block.entity.ChoppingBoardBlockEntity;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.ProcessingItemStackRenderer;
-import dev.dubhe.anvilcraft.client.renderer.blockentity.state.ProcessingTableRenderState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -45,72 +38,41 @@ public class ChoppingBoardBlockEntityRenderer extends ProcessingItemStackRendere
     }
 
     @Override
-    public ProcessingTableRenderState createRenderState() {
-        return new RenderState();
-    }
-
-    @Override
     protected boolean isBlockStateRenderEnabled() {
         return false;
     }
 
     @Override
-    public void extractRenderState(
+    public void render(
         ChoppingBoardBlockEntity table,
-        ProcessingTableRenderState state,
         float partialTick,
-        Vec3 cameraPosition,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
-    ) {
-        super.extractRenderState(table, state, partialTick, cameraPosition, breakProgress);
-        if (state instanceof RenderState boardState) {
-            boardState.woodState = table.getWoodBlockState();
-        }
-    }
-
-    @Override
-    public void submit(
-        ProcessingTableRenderState state,
         PoseStack pose,
-        SubmitNodeCollector collector,
-        CameraRenderState camera
+        MultiBufferSource source,
+        int light,
+        int overlay
     ) {
-        super.submit(state, pose, collector, camera);
-        BlockState woodState = state instanceof RenderState boardState
-            ? boardState.woodState
-            : Blocks.STRIPPED_OAK_LOG.defaultBlockState();
-        BlockStateModel model = Minecraft.getInstance()
-            .getModelManager()
-            .getBlockStateModelSet()
-            .get(woodState);
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(RandomSource.create(42L), parts);
+        super.render(table, partialTick, pose, source, light, overlay);
+        BlockState woodState = table.getWoodBlockState();
+        BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(woodState);
+        TextureAtlasSprite fallback = model.getParticleIcon(ModelData.EMPTY);
+        TextureAtlasSprite topSprite = findFaceSprite(model, woodState, Direction.UP, fallback);
+        TextureAtlasSprite bottomSprite = findFaceSprite(model, woodState, Direction.DOWN, fallback);
 
-        TextureAtlasSprite fallback = model.particleMaterial().sprite();
-        TextureAtlasSprite topSprite = findFaceSprite(parts, Direction.UP, fallback);
-        TextureAtlasSprite bottomSprite = findFaceSprite(parts, Direction.DOWN, fallback);
-        int lightCoords = state.lightCoords;
-
-        collector.submitCustomGeometry(
-            pose,
-            RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS),
-            (poseEntry, consumer) -> {
-                emitTopFace(poseEntry, consumer, topSprite, lightCoords);
-                emitBottomFace(poseEntry, consumer, bottomSprite, lightCoords);
-            }
-        );
+        VertexConsumer consumer = source.getBuffer(RenderType.entitySolid(InventoryMenu.BLOCK_ATLAS));
+        PoseStack.Pose poseEntry = pose.last();
+        emitTopFace(poseEntry, consumer, topSprite, light);
+        emitBottomFace(poseEntry, consumer, bottomSprite, light);
     }
 
     private static TextureAtlasSprite findFaceSprite(
-        List<BlockStateModelPart> parts,
+        BakedModel model,
+        BlockState woodState,
         Direction face,
         TextureAtlasSprite fallback
     ) {
-        for (BlockStateModelPart part : parts) {
-            List<BakedQuad> quads = part.getQuads(face);
-            if (!quads.isEmpty()) {
-                return quads.getFirst().materialInfo().sprite();
-            }
+        List<BakedQuad> quads = model.getQuads(woodState, face, RandomSource.create(42L), ModelData.EMPTY, null);
+        if (!quads.isEmpty()) {
+            return quads.getFirst().getSprite();
         }
         return fallback;
     }
@@ -166,9 +128,5 @@ public class ChoppingBoardBlockEntityRenderer extends ProcessingItemStackRendere
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(lightCoords)
             .setNormal(poseEntry, nx, ny, nz);
-    }
-
-    public static final class RenderState extends ProcessingTableRenderState {
-        public BlockState woodState = Blocks.STRIPPED_OAK_LOG.defaultBlockState();
     }
 }

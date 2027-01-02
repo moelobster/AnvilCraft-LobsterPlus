@@ -2,12 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "A": "anvilcraft_lobsterplus:shrimp_paste"
+    "A": {
+      "item": "anvilcraft_lobsterplus:shrimp_paste"
+    }
   },
   "pattern": [
     "AA"
   ],
   "result": {
+    "count": 1,
     "id": "anvilcraft_lobsterplus:shrimp_paste_pressure_plate"
   }
 }
