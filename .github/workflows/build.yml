@@ -1,0 +1,123 @@
+name: Build Artifacts
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CI_BUILD: true
+      PR_BUILD: ${{ github.event_name == 'pull_request' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read Gradle properties
+        id: properties
+        shell: bash
+        run: |
+          set -euo pipefail
+          read_prop() {
+            local key="$1"
+            awk -v k="$key" '
+              { sub(/\r$/, "") }
+              /^[[:space:]]*[#!]/ { next }
+              {
+                line = $0
+                sub(/^[[:space:]]+/, "", line)
+                if (index(line, k) == 1) {
+                  rest = substr(line, length(k) + 1)
+                  if (rest ~ /^[[:space:]]*=/) {
+                    sub(/^[[:space:]]*=[[:space:]]*/, "", rest)
+                    sub(/[[:space:]]+$/, "", rest)
+                    result = rest
+                  }
+                }
+              }
+              END { print result }
+            ' gradle.properties
+          }
+          java_version="$(read_prop java_version)"
+          mod_id="$(read_prop mod_id)"
+          if [[ -z "$java_version" || -z "$mod_id" ]]; then
+            echo "::error::Failed to read java_version or mod_id from gradle.properties"
+            exit 1
+          fi
+          echo "java_version=$java_version" >> "$GITHUB_OUTPUT"
+          echo "mod_id=$mod_id" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Java ${{ steps.properties.outputs.java_version }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: ${{ steps.properties.outputs.java_version }}
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: ./gradlew build --no-daemon
+
+      - name: Resolve artifact metadata
+        id: artifact
+        shell: bash
+        env:
+          MOD_ID: ${{ steps.properties.outputs.mod_id }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          jars=(build/libs/*.jar)
+          if (( ${#jars[@]} == 0 )); then
+            echo "::error::No JAR files found in build/libs/"
+            exit 1
+          fi
+
+          primary_jar=""
+          for jar in "${jars[@]}"; do
+            base="$(basename "$jar")"
+            case "$base" in
+              *-sources.jar|*-javadoc.jar|*-shadow.jar|*-slim.jar) continue ;;
+              "${MOD_ID}-"*.jar)
+                primary_jar="$base"
+                break
+                ;;
+            esac
+          done
+
+          if [[ -z "$primary_jar" ]]; then
+            primary_jar="$(basename "${jars[0]}")"
+          fi
+
+          artifact_name="${primary_jar%.jar}"
+          if [[ -z "$artifact_name" ]]; then
+            artifact_name="${MOD_ID}-build-${GITHUB_RUN_NUMBER:-0}"
+          fi
+          artifact_name="$(printf '%s' "$artifact_name" | sed -E 's/[^A-Za-z0-9._+-]+/-/g; s/^-+//; s/-+$//')"
+          if [[ -z "$artifact_name" ]]; then
+            artifact_name="build-${GITHUB_RUN_NUMBER:-0}"
+          fi
+
+          echo "name=$artifact_name" >> "$GITHUB_OUTPUT"
+          echo "primary_jar=$primary_jar" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
