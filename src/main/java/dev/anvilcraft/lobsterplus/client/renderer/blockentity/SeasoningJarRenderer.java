@@ -50,7 +50,8 @@ public class SeasoningJarRenderer
     public static final SpriteId BASE_SPRITE_ID =
         Sheets.DECORATED_POT_MAPPER.apply(LobsterPlus.of("seasoning_jar_base"));
 
-    private static final float WOBBLE_AMPLITUDE = 0.125f;
+    private static final float POSITIVE_WOBBLE_AMPLITUDE = 0.015625f;
+    private static final float NEGATIVE_WOBBLE_AMPLITUDE = 0.125f;
 
     private final SpriteGetter sprites;
     private final ModelPart neck;
@@ -268,11 +269,11 @@ public class SeasoningJarRenderer
         if (style == DecoratedPotBlockEntity.WobbleStyle.POSITIVE) {
             float wobble = progress * (float) (Math.PI * 2d);
             float zRot = -1.5f * (Mth.cos(wobble) + 0.5f) * Mth.sin(wobble / 2f);
-            poseStack.rotateAround(Axis.XP.rotation(zRot * WOBBLE_AMPLITUDE), 0.5f, 0f, 0.5f);
+            poseStack.rotateAround(Axis.XP.rotation(zRot * POSITIVE_WOBBLE_AMPLITUDE), 0.5f, 0f, 0.5f);
             float xRot = Mth.sin(wobble);
-            poseStack.rotateAround(Axis.ZP.rotation(xRot * WOBBLE_AMPLITUDE), 0.5f, 0f, 0.5f);
+            poseStack.rotateAround(Axis.ZP.rotation(xRot * POSITIVE_WOBBLE_AMPLITUDE), 0.5f, 0f, 0.5f);
         } else {
-            float yRot = Mth.sin(-progress * 3f * (float) Math.PI) * WOBBLE_AMPLITUDE;
+            float yRot = Mth.sin(-progress * 3f * (float) Math.PI) * NEGATIVE_WOBBLE_AMPLITUDE;
             float damping = 1f - progress;
             poseStack.rotateAround(Axis.YP.rotation(yRot * damping), 0.5f, 0f, 0.5f);
         }
