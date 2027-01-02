@@ -57,5 +57,58 @@ public class LangHandler {
             "advancements.anvilcraft_lobsterplus.counterfeit_shrimp_paste.description",
             "Tastes pretty good actually"
         );
+
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.bound_read",
+            "Bound read target: (%s, %s, %s)"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.bound_write",
+            "Bound modify target: (%s, %s, %s)"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.bound_jump",
+            "Bound jump target: (%s, %s, %s)"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.bound_source",
+            "Bound source nutrition: (%s, %s, %s)"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.bound_dest",
+            "Bound destination nutrition: (%s, %s, %s)"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.bound_operand_1",
+            "Bound first operand: (%s, %s, %s)"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.bound_operand_2",
+            "Bound second operand: (%s, %s, %s)"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.unbound_target",
+            "Unbound target: (%s, %s, %s)"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.wetware_binding_full",
+            "Wetware core can bind at most 2 targets"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.require_nutrition",
+            "Transport gene segment can only bind nutrition gene segments"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.wetware_operator",
+            "Wetware operator: %s"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.memory_duplicate_name",
+            "Memory name \"%s\" already exists in this gene chain"
+        );
+        provider.add(
+            "message.anvilcraft_lobsterplus.gene.memory_renamed",
+            "Renamed gene memory to: %s"
+        );
     }
 }

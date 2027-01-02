@@ -10,6 +10,7 @@
     "InductionLightBlockMixin",
     "LevelChunkMixin",
     "LivingEntityMixin",
+    "MushroomBlockMixin",
     "RepeaterBlockMixin",
     "TemptGoalMixin",
     "TemptingSensorMixin"

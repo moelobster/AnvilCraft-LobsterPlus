@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_blank_gene_segment": {
+      "conditions": {
+        "items": [
+          {
+            "items": "anvilcraft_lobsterplus:blank_gene_segment"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "anvilcraft_lobsterplus:biological_wetware"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_blank_gene_segment"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "anvilcraft_lobsterplus:biological_wetware"
+    ]
+  }
+}

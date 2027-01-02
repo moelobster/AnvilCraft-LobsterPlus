@@ -2,15 +2,30 @@ package dev.anvilcraft.lobsterplus.init;
 
 import dev.anvilcraft.lib.v2.registrum.util.entry.BlockEntry;
 import dev.anvilcraft.lobsterplus.LobsterPlus;
+import dev.anvilcraft.lobsterplus.block.AnvilMushroomBlock;
 import dev.anvilcraft.lobsterplus.block.ChoppingBoardBlock;
+import dev.anvilcraft.lobsterplus.block.GeneWeaverBlock;
 import dev.anvilcraft.lobsterplus.block.GiantResinBlock;
 import dev.anvilcraft.lobsterplus.block.LobsterAnvilBlock;
 import dev.anvilcraft.lobsterplus.block.SeasoningJarBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpPasteBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpPastePressurePlateBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpWheelBlock;
+import dev.anvilcraft.lobsterplus.block.gene.AbstractGeneSegmentBlock;
+import dev.anvilcraft.lobsterplus.block.gene.BlankGeneSegmentBlock;
+import dev.anvilcraft.lobsterplus.block.gene.DecayGeneSegmentBlock;
+import dev.anvilcraft.lobsterplus.block.gene.EatGeneSegmentBlock;
+import dev.anvilcraft.lobsterplus.block.gene.ExcreteGeneSegmentBlock;
+import dev.anvilcraft.lobsterplus.block.gene.JumpGeneSegmentBlock;
+import dev.anvilcraft.lobsterplus.block.gene.MemoryGeneSegmentBlock;
+import dev.anvilcraft.lobsterplus.block.gene.ModifierGeneSegmentBlock;
+import dev.anvilcraft.lobsterplus.block.gene.ModifyGeneSegmentBlock;
+import dev.anvilcraft.lobsterplus.block.gene.NutritionGeneSegmentBlock;
+import dev.anvilcraft.lobsterplus.block.gene.TransportGeneSegmentBlock;
+import dev.anvilcraft.lobsterplus.block.gene.WetwareCoreGeneSegmentBlock;
 import dev.anvilcraft.lobsterplus.client.renderer.item.SeasoningJarSpecialRenderer;
 import dev.anvilcraft.lobsterplus.data.recipe.RegistrumBlockRecipeLoader;
+import dev.anvilcraft.lobsterplus.item.GeneSegmentBlockItem;
 import dev.anvilcraft.lobsterplus.item.GiantResinBlockItem;
 import dev.anvilcraft.lobsterplus.item.SeasoningJarBlockItem;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
@@ -20,7 +35,10 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
+
+import java.util.function.Function;
 
 import static dev.anvilcraft.lobsterplus.LobsterPlus.REGISTRATE;
 
@@ -126,6 +144,121 @@ public class ModBlocks {
             .recipe(RegistrumBlockRecipeLoader::shrimpPastePressurePlate)
             .register();
 
+    public static final BlockEntry<AnvilMushroomBlock> ANVIL_MUSHROOM = REGISTRATE
+            .block("anvil_mushroom", AnvilMushroomBlock::new)
+            .initialProperties(() -> Blocks.BROWN_MUSHROOM)
+            .properties(p -> p.noCollision().randomTicks().instabreak().pushReaction(PushReaction.POPPED))
+            .lang("Anvil Mushroom")
+            .blockstate(DataGenUtil::noExtraModelOrState)
+            .loot(AnvilMushroomBlock::loot)
+            .item()
+            .lang("Anvil Mushroom")
+            .model(DataGenUtil::onlyInfo)
+            .build()
+            .register();
+
+    public static final BlockEntry<GeneWeaverBlock> GENE_WEAVER = REGISTRATE
+            .block("gene_weaver", GeneWeaverBlock::new)
+            .initialProperties(() -> Blocks.IRON_BLOCK)
+            .properties(p -> p.noOcclusion().strength(3.0F, 6.0F))
+            .lang("Gene Weaver")
+            .blockstate(DataGenUtil::noExtraModelOrState)
+            .item()
+            .lang("Gene Weaver")
+            .model(DataGenUtil::onlyInfo)
+            .build()
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .register();
+
+    public static final BlockEntry<BlankGeneSegmentBlock> BLANK_GENE_SEGMENT = registerGeneSegment(
+            "blank_gene_segment",
+            "Blank Gene Segment",
+            BlankGeneSegmentBlock::new
+    );
+
+    public static final BlockEntry<MemoryGeneSegmentBlock> MEMORY_GENE_SEGMENT = registerGeneSegment(
+            "memory_gene_segment",
+            "Gene Segment - Memory",
+            MemoryGeneSegmentBlock::new
+    );
+
+    public static final BlockEntry<ModifyGeneSegmentBlock> MODIFY_GENE_SEGMENT = registerGeneSegment(
+            "modify_gene_segment",
+            "Gene Segment - Modify",
+            ModifyGeneSegmentBlock::new
+    );
+
+    public static final BlockEntry<WetwareCoreGeneSegmentBlock> WETWARE_CORE_GENE_SEGMENT = registerGeneSegment(
+            "wetware_core_gene_segment",
+            "Gene Segment - Wetware Core",
+            WetwareCoreGeneSegmentBlock::new
+    );
+
+    public static final BlockEntry<JumpGeneSegmentBlock> JUMP_GENE_SEGMENT = registerGeneSegment(
+            "jump_gene_segment",
+            "Gene Segment - Jump",
+            JumpGeneSegmentBlock::new
+    );
+
+    public static final BlockEntry<EatGeneSegmentBlock> EAT_GENE_SEGMENT = registerGeneSegment(
+            "eat_gene_segment",
+            "Gene Segment - Eat",
+            EatGeneSegmentBlock::new
+    );
+
+    public static final BlockEntry<TransportGeneSegmentBlock> TRANSPORT_GENE_SEGMENT = registerGeneSegment(
+            "transport_gene_segment",
+            "Gene Segment - Transport",
+            TransportGeneSegmentBlock::new
+    );
+
+    public static final BlockEntry<ExcreteGeneSegmentBlock> EXCRETE_GENE_SEGMENT = registerGeneSegment(
+            "excrete_gene_segment",
+            "Gene Segment - Excrete",
+            ExcreteGeneSegmentBlock::new
+    );
+
+    public static final BlockEntry<NutritionGeneSegmentBlock> NUTRITION_GENE_SEGMENT = registerGeneSegment(
+            "nutrition_gene_segment",
+            "Gene Segment - Nutrition",
+            NutritionGeneSegmentBlock::new
+    );
+
+    public static final BlockEntry<ModifierGeneSegmentBlock> MODIFIER_GENE_SEGMENT = registerGeneSegment(
+            "modifier_gene_segment",
+            "Gene Segment - Modifier",
+            ModifierGeneSegmentBlock::new
+    );
+
+    public static final BlockEntry<DecayGeneSegmentBlock> DECAY_GENE_SEGMENT = registerGeneSegment(
+            "decay_gene_segment",
+            "Gene Segment - Decay",
+            DecayGeneSegmentBlock::new
+    );
+
+    private static <T extends AbstractGeneSegmentBlock> BlockEntry<T> registerGeneSegment(
+            String id,
+            String englishName,
+            Function<BlockBehaviour.Properties, T> factory
+    ) {
+        return REGISTRATE
+                .block(id, factory::apply)
+                .initialProperties(() -> Blocks.SLIME_BLOCK)
+                .properties(p -> p
+                        .noOcclusion()
+                        .noLootTable()
+                        .strength(0.6F)
+                        .sound(BlockSoundSets.SLIME_BLOCK)
+                        .pushReaction(PushReaction.POPPED))
+                .lang(englishName)
+                .blockstate(DataGenUtil::noExtraModelOrState)
+                .loot(DataGenUtil::noLoot)
+                .item(GeneSegmentBlockItem::new)
+                .lang(englishName)
+                .model(DataGenUtil::onlyInfo)
+                .build()
+                .register();
+    }
     public static void register() {
     }
 }
