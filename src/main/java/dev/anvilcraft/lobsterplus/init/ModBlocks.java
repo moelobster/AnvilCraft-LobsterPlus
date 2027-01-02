@@ -7,6 +7,7 @@ import dev.anvilcraft.lobsterplus.block.GiantResinBlock;
 import dev.anvilcraft.lobsterplus.block.LobsterAnvilBlock;
 import dev.anvilcraft.lobsterplus.block.SeasoningJarBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpPasteBlock;
+import dev.anvilcraft.lobsterplus.block.ShrimpPastePressurePlateBlock;
 import dev.anvilcraft.lobsterplus.block.ShrimpWheelBlock;
 import dev.anvilcraft.lobsterplus.client.renderer.item.SeasoningJarSpecialRenderer;
 import dev.anvilcraft.lobsterplus.data.recipe.RegistrumBlockRecipeLoader;
@@ -110,6 +111,18 @@ public class ModBlocks {
             .model(DataGenUtil::onlyInfo)
             .build()
             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .register();
+
+    public static final BlockEntry<ShrimpPastePressurePlateBlock> SHRIMP_PASTE_PRESSURE_PLATE = REGISTRATE
+            .block("shrimp_paste_pressure_plate", ShrimpPastePressurePlateBlock::new)
+            .initialProperties(() -> Blocks.STONE_PRESSURE_PLATE)
+            .properties(p -> p.noCollision().strength(0.5f).pushReaction(PushReaction.DESTROY))
+            .blockstate(DataGenUtil::noExtraModelOrState)
+            .item()
+            .model(DataGenUtil::noExtraModelOrState)
+            .build()
+            .tag(BlockTags.PRESSURE_PLATES, BlockTags.MINEABLE_WITH_SHOVEL)
+            .recipe(RegistrumBlockRecipeLoader::shrimpPastePressurePlate)
             .register();
 
     public static void register() {

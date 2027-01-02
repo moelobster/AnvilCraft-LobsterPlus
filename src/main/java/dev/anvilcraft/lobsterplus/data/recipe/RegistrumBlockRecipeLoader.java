@@ -57,4 +57,19 @@ public class RegistrumBlockRecipeLoader {
                 )
                 .save(provider);
     }
+
+    public static <T extends Block> void shrimpPastePressurePlate(
+        DataGenContext<Block, T> ctx,
+        RegistrumRecipeProvider provider
+    ) {
+        HolderGetter<Item> lookup = provider.getItems();
+        ShapedRecipeBuilder.shaped(lookup, RecipeCategory.REDSTONE, ctx.get())
+                .pattern("AA")
+                .define('A', ModItems.SHRIMP_PASTE.get())
+                .unlockedBy(
+                        AnvilCraftDatagen.hasItem(ModItems.SHRIMP_PASTE),
+                        AnvilCraftDatagen.has(lookup, ModItems.SHRIMP_PASTE)
+                )
+                .save(provider);
+    }
 }

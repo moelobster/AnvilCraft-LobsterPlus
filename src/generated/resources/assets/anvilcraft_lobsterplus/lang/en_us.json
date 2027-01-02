@@ -1,4 +1,6 @@
 {
+  "advancements.anvilcraft_lobsterplus.counterfeit_shrimp_paste.description": "Tastes pretty good actually",
+  "advancements.anvilcraft_lobsterplus.counterfeit_shrimp_paste.title": "Counterfeit Product",
   "anvilcraft_lobsterplus.configuration.section.anvilcraft.lobsterplus.server.toml": "Anvilcraft Lobsterplus Server Configuration",
   "anvilcraft_lobsterplus.configuration.section.anvilcraft.lobsterplus.server.toml.title": "Anvilcraft Lobsterplus Server Configuration",
   "anvilcraft_lobsterplus.configuration.title": "Anvilcraft Lobsterplus Configuration",
@@ -7,8 +9,10 @@
   "block.anvilcraft_lobsterplus.lobster_anvil": "Lobster Anvil",
   "block.anvilcraft_lobsterplus.seasoning_jar": "Seasoning Jar",
   "block.anvilcraft_lobsterplus.shrimp_paste_block": "Shrimp Paste Block",
+  "block.anvilcraft_lobsterplus.shrimp_paste_pressure_plate": "Shrimp Paste Pressure Plate",
   "block.anvilcraft_lobsterplus.shrimp_wheel": "Shrimp Wheel",
   "effect.anvilcraft_lobsterplus.affinity": "Affinity",
+  "entity.anvilcraft_lobsterplus.shrimp_paste": "Thrown Shrimp Paste",
   "food_attribute.anvilcraft_lobsterplus.cocoa": "Cocoa",
   "food_attribute.anvilcraft_lobsterplus.eerie": "Eerie",
   "food_attribute.anvilcraft_lobsterplus.fresh": "Fresh",
@@ -32,6 +36,7 @@
   "item.anvilcraft_lobsterplus.seasoning_jar": "Seasoning Jar",
   "item.anvilcraft_lobsterplus.shrimp_paste": "Shrimp Paste",
   "item.anvilcraft_lobsterplus.shrimp_paste_block": "Shrimp Paste Block",
+  "item.anvilcraft_lobsterplus.shrimp_paste_pressure_plate": "Shrimp Paste Pressure Plate",
   "item.anvilcraft_lobsterplus.shrimp_wheel": "Shrimp Wheel",
   "itemGroup.anvilcraft_lobsterplus.mod_items": "AnvilCraft: Lobster Plus",
   "message.anvilcraft_lobsterplus.preference.awakened_dislike": "You developed a dislike for %s (%s)",
@@ -42,5 +47,6 @@
   "tooltip.anvilcraft_lobsterplus.seasoned": "(Seasoned)",
   "tooltip.anvilcraft_lobsterplus.seasoning_attributes": "Seasoning Attributes:",
   "tooltip.anvilcraft_lobsterplus.seasoning_jar.capacity": "Seasoning: %s/%s",
-  "tooltip.anvilcraft_lobsterplus.seasoning_jar.more": "  ...and %s more"
+  "tooltip.anvilcraft_lobsterplus.seasoning_jar.more": "  ...and %s more",
+  "tooltip.anvilcraft_lobsterplus.shrimp_paste": "Sticky-Slippery Duality"
 }

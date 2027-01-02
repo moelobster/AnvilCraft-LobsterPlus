@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:slime_ball",
+    "anvilcraft:flour"
+  ],
+  "result": {
+    "id": "anvilcraft_lobsterplus:shrimp_paste"
+  }
+}
