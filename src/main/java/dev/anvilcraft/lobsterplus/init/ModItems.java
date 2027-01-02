@@ -3,7 +3,9 @@ package dev.anvilcraft.lobsterplus.init;
 import dev.anvilcraft.lib.v2.registrum.util.entry.ItemEntry;
 import dev.anvilcraft.lobsterplus.item.GiantResinStaffItem;
 import dev.anvilcraft.lobsterplus.item.SeasoningItem;
+import dev.anvilcraft.lobsterplus.item.ShrimpPasteItem;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
@@ -36,11 +38,12 @@ public class ModItems {
         .saturationModifier(5.0F / 14.0F)
         .build();
 
-    public static final ItemEntry<Item> SHRIMP_PASTE = REGISTRATE
-        .item("shrimp_paste", Item::new)
+    public static final ItemEntry<ShrimpPasteItem> SHRIMP_PASTE = REGISTRATE
+        .item("shrimp_paste", ShrimpPasteItem::new)
         .properties(p -> p
             .food(SHRIMP_PASTE_FOOD, SHRIMP_PASTE_CONSUMABLE)
-            .compostable(ContextIntProviders.COMPOSTABLE_LOW))
+            .compostable(ContextIntProviders.COMPOSTABLE_LOW)
+            .dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE))
         .model(DataGenUtil::onlyInfo)
         .register();
 

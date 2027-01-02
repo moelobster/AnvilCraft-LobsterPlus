@@ -7,6 +7,7 @@ import dev.anvilcraft.lobsterplus.init.ModBlockEntities;
 import dev.anvilcraft.lobsterplus.init.ModBlocks;
 import dev.anvilcraft.lobsterplus.init.ModComponents;
 import dev.anvilcraft.lobsterplus.init.ModDataAttachments;
+import dev.anvilcraft.lobsterplus.init.ModEntities;
 import dev.anvilcraft.lobsterplus.init.ModItemGroups;
 import dev.anvilcraft.lobsterplus.init.ModItems;
 import dev.anvilcraft.lobsterplus.init.ModMobEffects;
@@ -33,6 +34,7 @@ public class LobsterPlus {
         ModDataAttachments.register(modEventBus);
         ModBlocks.register();
         ModBlockEntities.register();
+        ModEntities.register();
         ModItems.register();
 
         ModDatagen.init();

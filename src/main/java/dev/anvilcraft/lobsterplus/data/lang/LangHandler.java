@@ -12,7 +12,6 @@ public class LangHandler {
      */
     public static void init(RegistrumLangProvider provider) {
         ConfigData.readConfigClass(provider, ModServerConfig.class);
-
         provider.add("effect.anvilcraft_lobsterplus.affinity", "Affinity");
 
         provider.add("food_attribute.anvilcraft_lobsterplus.fruit", "Fruit");
@@ -36,6 +35,7 @@ public class LangHandler {
         provider.add("tooltip.anvilcraft_lobsterplus.seasoning_jar.capacity", "Seasoning: %s/%s");
         provider.add("tooltip.anvilcraft_lobsterplus.seasoning_jar.more", "  ...and %s more");
         provider.add("tooltip.anvilcraft_lobsterplus.chopping_board.wood", "Board Wood: %s");
+        provider.add("tooltip.anvilcraft_lobsterplus.shrimp_paste", "Sticky-Slippery Duality");
 
         provider.add(
             "message.anvilcraft_lobsterplus.preference.awakened_like",
@@ -48,6 +48,14 @@ public class LangHandler {
         provider.add(
             "message.anvilcraft_lobsterplus.preference.forgotten",
             "The falling anvil made you forget your preference for %s"
+        );
+        provider.add(
+            "advancements.anvilcraft_lobsterplus.counterfeit_shrimp_paste.title",
+            "Counterfeit Product"
+        );
+        provider.add(
+            "advancements.anvilcraft_lobsterplus.counterfeit_shrimp_paste.description",
+            "Tastes pretty good actually"
         );
     }
 }
