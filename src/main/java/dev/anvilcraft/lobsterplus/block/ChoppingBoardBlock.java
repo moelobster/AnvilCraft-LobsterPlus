@@ -82,7 +82,7 @@ public class ChoppingBoardBlock extends ProcessingTableBlock {
                     }
                 }
             }
-            return InteractionResult.FAIL;
+            return InteractionResult.CONSUME;
         }
 
         if (hitResult.getDirection() != Direction.UP) {
