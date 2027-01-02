@@ -100,7 +100,17 @@ public class ChoppingBoardBlockEntity extends ProcessingTableBlockEntity {
     public void setWood(ItemStack stack) {
         this.wood = normalizeWood(stack);
         this.setChanged();
-        this.sendUpdate();
+        this.syncWoodToClients();
+    }
+
+    private void syncWoodToClients() {
+        if (this.level == null
+            || this.level.isClientSide()
+            || this.level.getBlockEntity(this.worldPosition) != this) {
+            return;
+        }
+        BlockState state = this.getBlockState();
+        this.level.sendBlockUpdated(this.getBlockPos(), state, state, Block.UPDATE_CLIENTS);
     }
 
     public BlockState getWoodBlockState() {
